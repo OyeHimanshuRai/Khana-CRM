@@ -54,4 +54,17 @@ class PlatformPaymentKeysTest extends TestCase
         $this->assertStringNotContainsString('Online payment is not available yet', $html);
         $this->assertStringContainsString('Secure online payment', $html);
     }
+
+    public function test_the_settings_page_lists_both_webhook_urls_to_add_in_razorpay(): void
+    {
+        $this->seed();
+        $this->actingAs(\App\Models\User::query()->withoutGlobalScopes()->where('email', 'admin@erp.test')->firstOrFail());
+
+        $this->get(route('admin.settings.company'))
+            ->assertOk()
+            ->assertSee(route('billing.webhook'))
+            ->assertSee(route('payments.webhook'))
+            ->assertSee('same secret')
+            ->assertSee('payment.captured');
+    }
 }

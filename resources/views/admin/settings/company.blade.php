@@ -77,13 +77,21 @@
                                 <div class="dash-alert is-info" style="margin-bottom:12px">
                                     <x-icon name="globe" :size="17" />
                                     <span class="dash-alert-text">
-                                        Webhook URL —
-                                        <code>{{ route('payments.webhook') }}</code>
-                                        <span class="text-xs text-muted" style="display:block">
-                                            Paste this into Razorpay → Settings → Webhooks, tick
-                                            <strong>payment.captured</strong>, and put the secret it
-                                            gives you in the field below. Without it a guest whose
-                                            phone died mid-payment leaves an unsettled table.
+                                        Webhook URLs - add <strong>both</strong> in Razorpay, Settings, Webhooks, with the
+                                        <strong>same secret</strong> (the one you put in the field below) and only the
+                                        <strong>payment.captured</strong> event ticked:
+                                        <span style="display:block;margin-top:6px">
+                                            Plan payments (restaurants paying for their plan) -
+                                            <code>{{ route('billing.webhook') }}</code>
+                                        </span>
+                                        <span style="display:block">
+                                            Table payments (guests paying at a table) -
+                                            <code>{{ route('payments.webhook') }}</code>
+                                        </span>
+                                        <span class="text-xs text-muted" style="display:block;margin-top:6px">
+                                            Without a webhook, a payment still settles when the customer's browser reports it; the
+                                            webhook is the backup for a phone that died mid-payment, which would otherwise leave an
+                                            unsettled table or a plan that was paid for but not started.
                                         </span>
                                     </span>
                                 </div>
