@@ -241,6 +241,20 @@ class RestaurantTableController extends Controller
             );
         }
 
+        /*
+         | A table that has served guests carries orders and bills, and those are the restaurant's records:
+         | the database refuses to lose them, which used to surface as a bare "Server Error". Say why, and
+         | what to do instead.
+         */
+        $sittings = \App\Models\TableSession::query()->withoutGlobalScopes()->where('restaurant_table_id', $table->id);
+
+        if (\App\Models\Order::query()->withoutGlobalScopes()->whereIn('table_session_id', (clone $sittings)->select('id'))->exists()) {
+            return ApiResponse::error(
+                "Table {$table->name} has served guests, so it cannot be deleted - its orders and bills are part of your records. "
+                .'Switch it off (set it to Inactive) to take it out of service instead.'
+            );
+        }
+
         $name = $table->name;
         $code = $table->code;
 

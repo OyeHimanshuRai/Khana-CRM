@@ -151,6 +151,16 @@ class CustomerJourneyTest extends TestCase
         $ok($this->postJson('/kitchen-stations', ['shop_id' => $shopId, 'code' => 'TDR', 'name' => 'Tandoor', 'is_active' => 1]), 'create kitchen station');
         $ok($this->postJson('/warehouses', ['shop_id' => $shopId, 'code' => 'BK', 'name' => 'Back store', 'is_active' => 1]), 'create warehouse');
         $ok($this->postJson('/coupons', ['code' => 'WELCOME10', 'name' => 'Welcome', 'type' => 'percent', 'value' => 10, 'is_active' => 1]), 'create coupon');
+        // 8. Housekeeping: a menu item and a category can be removed; a table that has served guests cannot, and says why.
+        $del = $this->deleteJson('/tables/'.$tableModel->id);
+        $log('delete a table with history', $del->status() === 422 && str_contains((string) $del->json('message'), 'has served guests') ? 'ok, refused with a reason' : 'FAIL '.$del->status().' '.$del->getContent());
+        $log('the table is still there', \App\Models\RestaurantTable::query()->withoutGlobalScopes()->whereKey($tableModel->id)->exists() ? 'ok' : 'NO');
+
+        // ...while a table nobody has ever used goes quietly.
+        $fresh = $this->postJson('/tables', ['shop_id' => $shopId, 'floor_id' => $floor['data']['id'], 'name' => '9', 'code' => 'gf-09', 'capacity' => 2, 'is_active' => 1])->json('data.id');
+        $gone = $this->deleteJson('/tables/'.$fresh);
+        $log('delete a never-used table', $gone->status() === 200 ? 'ok' : 'FAIL '.$gone->status().' '.$gone->getContent());
+
         $this->assertSame([], $problems, 'Broken steps: '.implode(' | ', $problems));
     }
 }
