@@ -976,6 +976,118 @@ class LicenseTest extends TestCase
         $this->assertStringNotContainsString('POS Billing', $page);
     }
 
+    /* --------------------------------------------- lifecycle break points */
+
+    private function payingSignup(string $email = 'pia@paidcafe.test'): void
+    {
+        config(['payments.platform.key' => 'rzp_test', 'payments.platform.secret' => 'sek']);
+        app()->forgetInstance(\App\Services\Payments\GatewayManager::class);
+
+        $this->post('/register', [
+            'business_name' => 'Paid Cafe', 'name' => 'Pia Rao', 'email' => $email,
+            'mobile' => '+91 98765 43211', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
+            'plan' => 'restaurant', 'period' => 'monthly', 'start' => 'paid', 'terms' => '1',
+        ])->assertRedirect('/subscription?pay=1');
+    }
+
+    public function test_break_point_a_paid_signup_who_walks_away_is_held_at_the_payment_on_every_return(): void
+    {
+        $this->payingSignup();
+        $this->signOut();
+
+        foreach ([1, 2] as $_) {
+            $this->post('/login', ['email' => 'pia@paidcafe.test', 'password' => 'Secret123'])->assertRedirect();
+            $this->resetState();
+            $this->get('/dashboard')->assertRedirect('/subscription');
+            $this->get('/license')->assertRedirect('/subscription');
+            $this->get('/subscription')->assertOk();
+            $this->signOut();
+        }
+    }
+
+    public function test_break_point_b_payment_keys_removed_later_does_not_dead_end_a_waiting_customer(): void
+    {
+        $this->payingSignup();
+
+        // The keys disappear (or never worked): the screen still opens and offers a renewal request, no error page.
+        config(['payments.platform.key' => null, 'payments.platform.secret' => null]);
+        \App\Support\PlanAccess::forget();
+        app()->forgetInstance(\App\Services\Payments\GatewayManager::class);
+        $this->resetState();
+
+        $this->get('/subscription')->assertOk();
+        $this->get('/dashboard')->assertRedirect('/subscription');
+    }
+
+    public function test_break_point_c_a_trial_customer_who_waits_for_the_key_past_the_trial_still_gets_a_full_trial(): void
+    {
+        $this->register();
+        [$license, $key] = $this->keyFor();
+
+        // The sign-up trial (7 days) runs out before the admin has sent a key.
+        Carbon::setTestNow(now()->addDays(9));
+        PlanAccess::forget();
+
+        // They are asked for the key - not sent to pay for a term they never had.
+        $this->signIn();
+        $this->get('/dashboard')->assertRedirect('/license');
+        $this->get('/license')->assertOk()->assertSee('Activate your license');
+
+        // The key arrives: a fresh 7 days start from now.
+        $this->postJson('/license/activate', ['license_key' => $key])->assertOk();
+        $this->resetState();
+        $this->get('/dashboard')->assertOk()->assertSee('Free trial ends in');
+        $this->assertMatchesRegularExpression('/\b[67] days \d+ hours?/', $this->get('/dashboard')->getContent());
+    }
+
+    public function test_break_point_d_asking_for_a_key_works_even_when_the_company_has_no_license_row(): void
+    {
+        $this->register();
+        License::query()->where('tenant_id', $this->tenantOf('asha@spicegarden.test')->id)->delete();
+
+        $this->signIn();
+        $this->get('/license')->assertOk()->assertSee('Activate your license');
+        $this->postJson('/license/request-key')->assertOk()->assertJsonPath('success', true);
+        $this->assertDatabaseHas('license_logs', ['action' => 'key_requested']);
+    }
+
+    public function test_break_point_e_a_key_that_is_typed_wrongly_five_times_over_locks_the_form_not_the_account(): void
+    {
+        $this->register();
+        $this->keyFor();
+        $this->signIn();
+
+        $max = (int) config('license.max_attempts', 8);
+        for ($i = 0; $i < $max; $i++) {
+            $this->postJson('/license/activate', ['license_key' => 'TSW-2026-WRNG-WRNG-W'.$i])->assertStatus(422);
+        }
+
+        // The form refuses further guesses...
+        $this->postJson('/license/activate', ['license_key' => 'TSW-2026-WRNG-WRNG-WXX'])->assertStatus(429);
+
+        // ...but the person can still reach the page that tells them who to call.
+        $this->get('/license')->assertOk()->assertSee('How do I get my license key?');
+    }
+
+    public function test_break_point_f_the_gate_never_reaches_the_platform_admin_or_other_companies(): void
+    {
+        $this->register();
+        $this->register('Curry House', 'bala@curryhouse.test');
+        $this->approved('bala@curryhouse.test');
+
+        // One company is licensed, the other is not: each is judged on its own.
+        $this->signIn('bala@curryhouse.test');
+        $this->get('/dashboard')->assertOk();
+
+        $this->signIn('asha@spicegarden.test');
+        $this->get('/dashboard')->assertRedirect('/license');
+
+        // The Super Admin is never held by any of it.
+        $this->asSuperAdmin();
+        $this->get(route('admin.platform.dashboard'))->assertOk();
+        $this->get(route('admin.tenants.index'))->assertOk();
+    }
+
     public function test_enforcement_can_be_switched_off(): void
     {
         $this->register();
