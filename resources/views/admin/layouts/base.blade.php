@@ -89,7 +89,7 @@
 
     @php
         // filemtime() cache-busts during development without a build step.
-        $assets = ['css/theme.css', 'css/layout.css', 'css/app.css', 'css/pos.css', 'css/floor-plan.css', 'css/kds.css'];
+        $assets = ['css/theme.css', 'css/layout.css', 'css/app.css', 'css/pos.css', 'css/floor-plan.css', 'css/kds.css', 'css/responsive.css'];
     @endphp
 
     @foreach ($assets as $file)
@@ -253,6 +253,7 @@
      | claimed, which it can only tell once every other click and submit
      | handler has had its turn at preventDefault().
      */
+    'js/responsive-tables.js',
     'js/topbar.js',
 ] as $script)
     <script src="{{ asset('assets/'.$script) }}?v={{ filemtime(public_path('assets/'.$script)) }}"></script>

@@ -1,0 +1,160 @@
+/*
+ | Responsive polish, loaded after every other stylesheet.
+ |
+ | Layout and look are untouched; this file only fixes how the existing
+ | screens fit small, short and touch screens: dialogs that sit centred and
+ | scroll inside themselves, listings that become readable cards on a phone,
+ | tap targets that reach a finger, fields that do not make iOS zoom.
+ */
+
+/* ------------------------------------------------------------ dialogs */
+/* Never wider than the screen minus a margin, whatever size it asks for. */
+.modal-dialog { max-width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.modal-dialog.is-sm { max-width: min(420px, calc(100vw - 24px)); }
+.modal-dialog.is-md { max-width: min(660px, calc(100vw - 24px)); }
+.modal-dialog.is-lg { max-width: min(880px, calc(100vw - 24px)); }
+.modal-head > :first-child { min-width: 0; }
+.modal-title, .modal-sub { overflow-wrap: anywhere; }
+.modal-body img, .modal-body video, .modal-body iframe { max-width: 100%; }
+.modal-body .table-wrap { max-width: 100%; }
+
+/* A phone gets a centred card (not a full-screen sheet) that scrolls inside. */
+@media (max-width: 640px) {
+    .modal { padding: 12px; align-items: center; }
+    .modal-dialog,
+    .modal-dialog.is-sm,
+    .modal-dialog.is-md,
+    .modal-dialog.is-lg {
+        max-width: 100%;
+        margin: auto 0;
+        width: 100%;
+        border-radius: var(--radius-xl);
+        max-height: min(88dvh, 760px);
+        transform: translateY(14px) scale(.98);
+        opacity: 0;
+        transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+    .modal.is-open .modal-dialog { transform: none; opacity: 1; transition: transform 260ms var(--ease-out), opacity 200ms var(--ease-out); }
+    .modal-body { padding: 14px 16px; }
+    .modal-actions, .modal-foot { flex-wrap: wrap; }
+}
+
+/* A phone on its side is short: give the content the room, trim the chrome. */
+@media (max-height: 480px) {
+    .modal { padding: 8px 12px; }
+    .modal-dialog,
+    .modal-dialog.is-sm,
+    .modal-dialog.is-md,
+    .modal-dialog.is-lg { max-height: calc(100dvh - 16px); border-radius: var(--radius-lg); }
+    .modal-head { padding-top: 8px; padding-bottom: 8px; }
+    .modal-body { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* The sticky button row used to sit above a strip of body padding, with the
+   scrolling text showing through underneath it. The row owns the bottom edge. */
+.modal-body:has(.modal-actions) { padding-bottom: 0; }
+.modal-body .modal-actions { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); margin-bottom: 0; }
+
+/* ------------------------------------------------------------- tables */
+/* A scrolling table hints that it scrolls: a soft edge on the clipped side. */
+.table-wrap {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    max-width: 100%;
+}
+
+@media (max-width: 640px) {
+    /* A listing becomes a stack of cards: no sideways scrolling, every
+       value labelled by its column (labels filled in by responsive-tables.js,
+       which only marks tables it could label every cell of). */
+    .table-list.is-stacked { min-width: 0; width: 100%; display: block; }
+    .table-list.is-stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .table-list.is-stacked tbody { display: block; }
+    .table-list.is-stacked tbody tr {
+        display: block;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--rule);
+    }
+    .table-list.is-stacked tbody tr:last-child { border-bottom: 0; }
+    /* A cell is a block with its label hung in the left gutter, so whatever
+       the cell holds (text, badges, several lines) flows normally beside it. */
+    .table-list.is-stacked tbody td {
+        display: block;
+        position: relative;
+        width: auto !important;
+        min-height: 20px;
+        padding: 6px 0 6px 40%;
+        border: 0;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+    }
+    .table-list.is-stacked tbody td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        top: 6px;
+        width: 36%;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        line-height: 1.5;
+    }
+    /* The first cell is the row's name: a card title with no label. */
+    .table-list.is-stacked tbody td.is-title,
+    .table-list.is-stacked tbody td.col-check,
+    .table-list.is-stacked tbody td.col-action,
+    .table-list.is-stacked tbody td:not([data-label]),
+    .table-list.is-stacked tbody td[data-label=""],
+    .table-list.is-stacked tbody td[colspan] { padding-left: 0; }
+    .table-list.is-stacked tbody td.is-title::before,
+    .table-list.is-stacked tbody td.col-check::before,
+    .table-list.is-stacked tbody td.col-action::before,
+    .table-list.is-stacked tbody td:not([data-label])::before,
+    .table-list.is-stacked tbody td[data-label=""]::before,
+    .table-list.is-stacked tbody td[colspan]::before { content: none; }
+    .table-list.is-stacked tbody td.col-action {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--rule);
+    }
+    .table-list.is-stacked tbody td[colspan] { text-align: center !important; }
+    .table-list.is-stacked tfoot { display: block; }
+    .table-list.is-stacked tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 8px 14px; }
+    .table-list.is-stacked tfoot td { padding: 3px 0; border: 0; }
+}
+
+/* Anything wider than a phone keeps the table, scrolling inside its card. */
+@media (min-width: 641px) and (max-width: 767.98px) { .table-list { min-width: 560px; } }
+
+/* ------------------------------------------------- controls & hit areas */
+.per-page select { font-size: 13px; }
+@media (pointer: coarse), (max-width: 767.98px) {
+    .per-page select, .list-filters select { min-height: 40px; font-size: 16px; }
+    .header-btn, .topbar .icon-btn, .topbar .btn-icon { min-width: 40px; min-height: 40px; }
+    .nav-link { min-height: 42px; }
+    .info-btn, .info > button, .info-trigger { position: relative; }
+    .info-btn::after, .info > button::after, .info-trigger::after { content: ""; position: absolute; inset: -12px; }
+    .dropdown-menu { max-width: calc(100vw - 16px); }
+    label { overflow-wrap: anywhere; }
+}
+
+/* Content never forces the page wider than the screen. */
+img, video, canvas, svg { max-width: 100%; }
+.card, .card-body, .page-header, .page-actions { min-width: 0; }
+.card-body, .card-title, .page-title { overflow-wrap: anywhere; }
+pre, code { overflow-wrap: anywhere; }
+pre { max-width: 100%; overflow-x: auto; }
+
+/* Very small phones: tighter gutters so nothing is squeezed to nothing. */
+@media (max-width: 360px) {
+    .page-header { gap: 8px; }
+    .btn { padding-left: 12px; padding-right: 12px; }
+    .modal { padding: 8px; }
+}
+
+/* Large screens: keep line lengths and cards from stretching without end. */
+@media (min-width: 1920px) {
+    .modal-dialog.is-lg { max-width: 960px; }
+}
