@@ -123,7 +123,7 @@
                    data-modal="{{ route('admin.profile.edit') }}"
                    data-modal-title="Your Profile"
                    data-modal-sub="{{ $user->email }}"
-                   data-modal-size="lg">
+                   data-modal-size="md">
                     <x-icon name="user" :size="16" /> Profile
                 </a>
 

@@ -55,6 +55,30 @@
 .modal-body:has(.modal-actions) { padding-bottom: 0; }
 .modal-body .modal-actions { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); margin-bottom: 0; }
 
+/* Cards inside a dialog (profile, settings forms) were padded like full pages
+   inside a dialog that already pads: tighter bars, bodies and footers. */
+.modal-body .card-header, .modal-body .card-head { padding: 10px 16px; }
+.modal-body .card-body { padding: 12px 16px; }
+.modal-body .card-footer { padding: 10px 16px; }
+.modal-body .card-footer .btn { min-height: 36px; }
+.modal-body > .card, .modal-body > form > .card { margin: 0; }
+/* The card already pads its own content; do not pad it twice. */
+.modal-body:has(> .card, > form > .card) { padding-left: 0; padding-right: 0; padding-top: 0; }
+.modal-body:has(> .card, > form > .card) > .card:first-child .card-header,
+.modal-body:has(> .card, > form > .card) > form:first-child .card-header { padding-top: 12px; }
+.modal-body .avatar-upload { gap: 14px; }
+@media (max-width: 640px) {
+    .modal-body .form-row { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
+    .modal-body .avatar-upload { flex-wrap: nowrap; align-items: flex-start; }
+    .modal-body .avatar-upload-actions { min-width: 0; flex: 1 1 auto; }
+    .modal-body .avatar-upload-actions > form, .modal-body .avatar-upload .field { min-width: 0; width: 100%; }
+    .modal-body .avatar-upload input[type="file"] { width: 100%; max-width: 100%; min-width: 0; }
+}
+.modal-body .avatar-upload .field { margin-bottom: 8px !important; }
+.modal-body .form-row .field, .modal-body .card-body > .field { margin-bottom: 10px; }
+.modal-body .card-body > :last-child, .modal-body .form-row:last-child .field:last-child { margin-bottom: 0; }
+.modal-body .form-hint { margin-top: 3px; line-height: 1.35; }
+
 /* ------------------------------------------------------------- tables */
 /* A scrolling table hints that it scrolls: a soft edge on the clipped side. */
 .table-wrap {
