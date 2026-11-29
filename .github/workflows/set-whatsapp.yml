@@ -1,0 +1,24 @@
+name: Set the WhatsApp number (manual)
+
+# One-off, run by hand. Never runs on push. Sets Settings > General > WhatsApp No, which the license page,
+# the support page and the footer read. Does not flush the shared cache.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    name: WhatsApp
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            cd ${{ secrets.VPS_PROJECT_PATH }}
+            php artisan tinker --execute="echo 'before: '.(\App\Models\Setting::get('whatsapp_no') ?: '(empty)').PHP_EOL; \App\Models\Setting::put(['whatsapp_no' => '+91 95103 85828']); echo 'after: '.\App\Models\Setting::get('whatsapp_no').PHP_EOL; echo 'phone: '.\App\Models\Setting::get('phone').PHP_EOL;"
+            echo "### DONE"
