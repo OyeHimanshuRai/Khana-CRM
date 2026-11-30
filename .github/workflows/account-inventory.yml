@@ -1,0 +1,26 @@
+name: Account inventory (manual, read-only)
+
+# One-off, run by hand. Never runs on push. Read-only: prints which company an owner's e-mail belongs to
+# and how many rows of each kind it holds. Writes nothing.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    name: Inventory
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            cd ${{ secrets.VPS_PROJECT_PATH }}
+            git fetch -q origin main && git show origin/main:database/oneoff/account_inventory.php > /tmp/account_inventory.php
+            php artisan tinker --execute="require '/tmp/account_inventory.php';"
+            rm -f /tmp/account_inventory.php
+            echo "### DONE"
