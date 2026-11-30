@@ -512,18 +512,5 @@ a.shop-way:hover .shop-way-arrow { transform: translateX(4px); }
 .book-status-ok { background: #e4f4ea; color: #1c6b3a; }
 .book-layout .shop-panel { border-radius: var(--shop-r-lg); }
 
-/* ---------------------------------------------------------------------------
-   Square corners
-   ---------------------------------------------------------------------------
-   The storefront has no rounded corners: cards, panels, fields, buttons, chips, the header's controls and
-   the sign-in box are all square. To bring the rounding back, delete this block - every rule above still
-   carries its own radius. The few things that are round because of what they ARE (the cart count, the
-   menu button's bars) stay round. */
-body.shop-body *,
-body.shop-body *::before,
-body.shop-body *::after { border-radius: 0 !important; }
-body.shop-body .shop-cart-count { border-radius: 999px !important; }
-body.shop-body .shop-menu-bars,
-body.shop-body .shop-menu-bars::before,
-body.shop-body .shop-menu-bars::after { border-radius: 2px !important; }
-body.shop-body .shop-veg::after { border-radius: 50% !important; }
+/* Square corners, only where asked: the sign-in / register box. (Dish cards are square in their own rule above.) */
+.shop-auth-wrap.shop-panel-pad { border-radius: 0; }
