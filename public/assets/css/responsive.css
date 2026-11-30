@@ -165,7 +165,9 @@
 }
 
 /* Content never forces the page wider than the screen. */
-img, video, canvas, svg { max-width: 100%; }
+img, video, canvas, svg {
+    /* max-width: 100%; */
+}
 .card, .card-body, .page-header, .page-actions { min-width: 0; }
 .card-body, .card-title, .page-title { overflow-wrap: anywhere; }
 pre, code { overflow-wrap: anywhere; }
