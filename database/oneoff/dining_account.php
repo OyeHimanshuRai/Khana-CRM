@@ -106,6 +106,16 @@ try {
     Auth::login($owner);
     CurrentShop::forget();
 
+    // Leftovers of an earlier test of the table flow ("ZZ Test Area" and its table): removed, so the room is clean.
+    $zz = DB::table('floors')->where('shop_id', $shopId)->where('name', 'like', 'ZZ Test%')->pluck('id');
+    if ($zz->isNotEmpty()) {
+        $zzTables = DB::table('restaurant_tables')->where('shop_id', $shopId)->whereIn('floor_id', $zz)->pluck('id');
+        DB::table('table_qrs')->whereIn('restaurant_table_id', $zzTables)->delete();
+        DB::table('restaurant_tables')->whereIn('id', $zzTables)->delete();
+        DB::table('floors')->whereIn('id', $zz)->delete();
+        echo 'removed test floor(s): '.$zz->count().', table(s): '.$zzTables->count().PHP_EOL;
+    }
+
     $seeder = app(\Database\Seeders\DemoDiningSeeder::class);
     $seeder->setContainer(app());
     $seeder();
