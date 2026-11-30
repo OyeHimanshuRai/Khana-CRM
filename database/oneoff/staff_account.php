@@ -134,7 +134,7 @@ try {
         $u->assignRole($role);
         $u->shops()->syncWithoutDetaching([$shopId => ['is_default' => true]]);
         $u->forceFill(['current_shop_id' => $shopId, 'all_shops_view' => false])->save();
-        echo 'login created: '.str_pad($p['role'], 18).' -> '.$local.'+'.$p['tag'].'@(owner\'s mailbox)'.PHP_EOL;
+        echo 'login created: '.str_pad($p['role'], 18).' -> owner mailbox +'.$p['tag'].PHP_EOL;
     }
 
     /* ----------------------------------------------------- kitchen stations */
