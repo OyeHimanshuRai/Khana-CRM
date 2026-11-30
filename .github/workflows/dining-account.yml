@@ -1,0 +1,40 @@
+name: Dining room for one company (manual)
+
+# One-off, run by hand. Never runs on push. "commit: no" is a dry run (rolled back); "commit: yes" takes a database
+# backup first, then adds three floors, 24 tables and a live QR code per table to the one company named in
+# database/oneoff/dining_account.php. Adds only; every other company's row counts are checked before and after.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Really do it? (no = dry run)'
+        required: true
+        default: 'no'
+        type: choice
+        options:
+          - 'no'
+          - 'yes'
+
+jobs:
+  run:
+    name: Dining room
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          envs: DINING_INPUT
+          script: |
+            cd ${{ secrets.VPS_PROJECT_PATH }}
+            git fetch -q origin main && git show origin/main:database/oneoff/dining_account.php > /tmp/dining_account.php
+            if [ "$DINING_INPUT" = "yes" ]; then export DINING_COMMIT=1; else export DINING_COMMIT=0; fi
+            php artisan tinker --execute="require '/tmp/dining_account.php';"
+            rm -f /tmp/dining_account.php
+            echo "### DONE"
+        env:
+          DINING_INPUT: ${{ github.event.inputs.commit }}
