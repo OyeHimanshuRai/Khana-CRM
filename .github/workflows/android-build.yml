@@ -1,0 +1,69 @@
+name: Build the Android apps (manual)
+
+# Builds the two Android apps in mobile/ (staff and the restaurant's customer app) and attaches them to the run:
+#   - a test APK of each, signed with the committed throwaway key: install it straight on a phone;
+#   - a Play Store bundle (.aab) of each, only when the signing key is stored as repository secrets
+#     (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD).
+# Never runs on push, never touches the server or the live site. The apps themselves are Chrome (Trusted Web
+# Activity) showing the live site, so a change to the site reaches installed phones with no new build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch with the mobile/ project'
+        required: true
+        default: 'claude/tender-hypatia-r05t18'
+      version:
+        description: 'Version name (1.0.0)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Test APKs
+        working-directory: mobile
+        env:
+          APP_VERSION_NAME: ${{ github.event.inputs.version }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleStaffDebug assembleJaipurDebug
+
+      - name: Store bundles (only if the signing key is stored)
+        working-directory: mobile
+        env:
+          APP_VERSION_NAME: ${{ github.event.inputs.version }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No release key stored - skipping the store bundles."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ./gradlew --no-daemon bundleStaffRelease bundleJaipurRelease
+
+      - name: Fingerprint of the test key
+        run: keytool -list -v -keystore mobile/debug.keystore -storepass android 2>/dev/null | grep "SHA256:" | head -1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restroone-android-${{ github.event.inputs.version }}
+          path: |
+            mobile/app/build/outputs/apk/*/debug/*.apk
+            mobile/app/build/outputs/bundle/*/*.aab
+          if-no-files-found: error
