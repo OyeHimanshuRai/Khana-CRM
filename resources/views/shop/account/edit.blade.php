@@ -5,7 +5,7 @@
 @section('content')
     <h1 class="shop-h1">Your account</h1>
 
-    <div class="shop-layout" style="grid-template-columns:1fr 260px;">
+    <div class="shop-layout" style="--shop-side:260px;">
         <div class="shop-panel shop-panel-pad">
             <form action="{{ route('shop.account.update', $shop) }}" method="POST" data-ajax>
                 @csrf

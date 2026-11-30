@@ -5,7 +5,7 @@
 @section('content')
     <h1 class="shop-h1">Your addresses</h1>
 
-    <div class="shop-layout" style="grid-template-columns:1fr 360px;">
+    <div class="shop-layout" style="--shop-side:360px;">
         <div class="shop-panel shop-panel-pad">
             @if ($addresses->isEmpty())
                 <p style="color:var(--shop-muted);">No saved addresses yet.</p>

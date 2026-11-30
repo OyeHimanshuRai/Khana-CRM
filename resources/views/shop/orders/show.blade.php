@@ -12,7 +12,7 @@
         <span class="shop-badge shop-badge-muted">{{ $order->statusLabel() }}</span>
     </div>
 
-    <div class="shop-layout" style="grid-template-columns:1fr 320px;">
+    <div class="shop-layout" style="--shop-side:320px;">
         <div class="shop-panel shop-panel-pad">
             <h2 class="shop-h2">Items</h2>
             @foreach ($order->items as $item)

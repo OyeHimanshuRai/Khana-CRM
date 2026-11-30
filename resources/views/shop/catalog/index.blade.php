@@ -10,6 +10,10 @@
 
     <div class="shop-layout">
         <aside class="shop-panel shop-panel-pad shop-filters">
+            {{-- A fold on a phone (closed until asked for, so the dishes come first);
+                 always open on wider screens, where the summary is not shown. --}}
+            <details class="shop-filters-fold" open data-shop-filters>
+            <summary class="shop-filters-summary">Filter &amp; sort</summary>
             <form method="GET">
                 @if (request('q'))
                     <input type="hidden" name="q" value="{{ request('q') }}">
@@ -54,6 +58,7 @@
 
                 <button type="submit" class="shop-btn shop-btn-outline shop-btn-block shop-btn-sm">Apply</button>
             </form>
+            </details>
         </aside>
 
         <div>

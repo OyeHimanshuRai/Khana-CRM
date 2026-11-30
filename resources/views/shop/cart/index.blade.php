@@ -10,7 +10,7 @@
             Your cart is empty. <a href="{{ route('shop.catalog', $shop) }}" style="color:var(--shop-brand-strong);font-weight:600;">Browse products</a>
         </div>
     @else
-        <div class="shop-layout" style="grid-template-columns:1fr 320px;">
+        <div class="shop-layout" style="--shop-side:320px;">
             <div class="shop-panel shop-panel-pad">
                 @foreach ($cart['items'] as $line)
                     @php $product = $line['product']; @endphp

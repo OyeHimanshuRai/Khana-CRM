@@ -4,15 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#202820">
     <title>@yield('title', $shop->name) &middot; {{ $shop->name }}</title>
 
     @php $shopCss = public_path('assets/css/shop.css'); @endphp
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v={{ filemtime(public_path('assets/css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/ui.css') }}?v={{ filemtime(public_path('assets/css/ui.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/shop.css') }}?v={{ file_exists($shopCss) ? filemtime($shopCss) : 1 }}">
+    @php $shopPremiumCss = public_path('assets/css/shop-premium.css'); @endphp
+    <link rel="stylesheet" href="{{ asset('assets/css/shop-premium.css') }}?v={{ file_exists($shopPremiumCss) ? filemtime($shopPremiumCss) : 1 }}">
     @stack('styles')
 </head>
 <body class="shop-body">
+<a href="#shop-main" class="shop-skip">Skip to content</a>
 
 <header class="shop-header">
     <div class="shop-container shop-header-inner">
@@ -74,10 +78,15 @@
                 @else
                     <a href="{{ route('shop.login', $shop) }}" class="shop-btn shop-btn-outline shop-btn-sm">Sign in</a>
                 @endauth
+
+                <button type="button" class="shop-menu-toggle" data-shop-menu-toggle
+                        aria-controls="shop-menu" aria-expanded="false" aria-label="Open menu">
+                    <span class="shop-menu-bars" aria-hidden="true"></span>
+                </button>
             </div>
         </div>
 
-        <nav class="shop-nav" aria-label="Menu categories">
+        <nav class="shop-nav" id="shop-menu" aria-label="Menu categories">
             <a href="{{ route('shop.catalog', $shop) }}" class="shop-nav-all {{ request()->routeIs('shop.catalog') ? 'active' : '' }}">Full menu</a>
             @foreach ($shopHeaderCategories as $category)
                 <a href="{{ route('shop.category', [$shop, $category]) }}"
@@ -86,11 +95,34 @@
                     {{ $category->name }}
                 </a>
             @endforeach
+
+            {{-- Same destinations as the header's account links, which collapse into
+                 this panel on a phone. Hidden on wider screens (see shop-premium.css). --}}
+            <div class="shop-nav-extra">
+                @if ($bookingOpen)
+                    <a href="{{ route('shop.book', $shop) }}" class="shop-nav-cta">Book a table</a>
+                @endif
+                @auth('customer')
+                    <a href="{{ route('shop.wishlist.index', $shop) }}">Wishlist</a>
+                    <a href="{{ route('shop.orders.index', $shop) }}">Orders</a>
+                    @if ($bookingOpen)
+                        <a href="{{ route('shop.bookings.index', $shop) }}">Bookings</a>
+                    @endif
+                    <a href="{{ route('shop.account.edit', $shop) }}">{{ auth('customer')->user()->name }}</a>
+                    <form method="POST" action="{{ route('shop.logout', $shop) }}">
+                        @csrf
+                        <button type="submit" class="shop-nav-signout">Sign out</button>
+                    </form>
+                @else
+                    <a href="{{ route('shop.login', $shop) }}">Sign in</a>
+                    <a href="{{ route('shop.register', $shop) }}">Create account</a>
+                @endauth
+            </div>
         </nav>
     </div>
 </header>
 
-<main class="shop-page @yield('page-class')">
+<main id="shop-main" class="shop-page @yield('page-class')">
     <div class="shop-container">
         @if (session('status'))
             <div class="shop-badge shop-badge-success" style="margin-bottom:16px;display:block;padding:10px 14px;">{{ session('status') }}</div>
@@ -142,6 +174,7 @@
 </footer>
 
 <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
+<script src="{{ asset('assets/js/shop-ui.js') }}?v={{ filemtime(public_path('assets/js/shop-ui.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>

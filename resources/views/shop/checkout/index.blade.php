@@ -9,7 +9,7 @@
         @csrf
         <x-idempotency-key />
 
-        <div class="shop-layout" style="grid-template-columns:1fr 340px;">
+        <div class="shop-layout" style="--shop-side:340px;">
             <div>
                 <div class="shop-panel shop-panel-pad" style="margin-bottom:20px;">
                     <h2 class="shop-h2">Delivery address</h2>

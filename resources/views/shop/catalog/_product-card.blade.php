@@ -8,7 +8,7 @@
 <div class="shop-card">
     <a href="{{ route('shop.product', [$shop, $product]) }}" class="shop-card-media">
         @if ($image)
-            <img src="{{ $image }}" alt="{{ $product->name }}">
+            <img src="{{ $image }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
         @else
             <span class="shop-card-placeholder">
                 <span class="shop-card-placeholder-mark" aria-hidden="true"></span>
