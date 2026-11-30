@@ -1020,3 +1020,69 @@ body.pos-fullscreen .till .page-header { margin-bottom: 14px; }
     /* A dish's face is a badge on a phone, not a photograph: shorter, so more of the menu is on screen. */
     .dish-face { aspect-ratio: 16 / 9; }
 }
+
+/* ---------------------------------------------------------------------------
+   Compact billing screen on phones and tablets
+   ---------------------------------------------------------------------------
+   The till filled a phone with air: stacked header buttons, 48px scan button,
+   tall dish photos (two dishes per screen). Smaller controls, shorter dish
+   cards, so a cashier sees a dozen dishes and the total without scrolling
+   through decoration. Desktop is untouched. */
+@media (max-width: 991.98px) {
+    .dish-face { aspect-ratio: 16 / 8; }
+    .dish-initials { font-size: 20px; }
+    .till-search .form-control-lg { min-height: 40px; height: 40px; }
+    .scanner-camera-cta { min-height: 40px; }
+    .chip { padding-top: 5px; padding-bottom: 5px; }
+    .chip-face { width: 26px; height: 26px; }
+    .dish-foot { flex-wrap: wrap; row-gap: 4px; }
+    .dish-step { max-width: 100%; }
+    .dish-step button { width: 26px; height: 26px; }
+}
+
+@media (max-width: 640px) {
+    /* Page header: title smaller, the three actions share one row. */
+    .pos-mode .page-header,
+    body.pos-mode .page-header { margin-bottom: 10px; gap: 8px; }
+    body.pos-mode .page-title { font-size: 20px; }
+    body.pos-mode .page-subtitle { font-size: 12.5px; }
+    body.pos-mode .page-actions { gap: 6px; flex-wrap: wrap; }
+    body.pos-mode .page-actions > .btn,
+    body.pos-mode .page-actions > a.btn { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 8px; font-size: 12.5px; gap: 5px; }
+
+    .till-menu { padding: 10px; }
+    .till-menu-head { margin-bottom: 8px; }
+    .till-menu-title h2 { font-size: 15px; }
+    .till-menu-sub { font-size: 12px; }
+    .mark-btn { min-height: 32px; padding: 5px 10px; font-size: 12.5px; }
+    .till-search { margin-bottom: 8px; }
+    .till-search .form-control-lg, .till .form-control-lg { min-height: 40px; height: 40px; }
+    .scanner-camera-cta { min-height: 38px; font-size: 14px; }
+    .till-chips { gap: 6px; margin-bottom: 8px; padding-bottom: 4px; }
+    .chip { min-height: 34px; padding: 4px 11px; }
+    .chip-text { font-size: 13px; }
+
+    /* Dish cards: a short photo band, a snug body, name and price in view. */
+    .dish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dish-face { aspect-ratio: 16 / 7; }
+    .dish-initials { font-size: 17px; }
+    .dish-body { padding: 6px 8px 8px; gap: 1px; }
+    .dish-cat { font-size: 11px; }
+    .dish-name { font-size: 12.5px; line-height: 1.25; }
+    .dish-foot { margin-top: 2px; gap: 4px; }
+    .dish-price { font-size: 13px; }
+    .dish-step button { width: 26px; height: 26px; }
+    .dish-step output { min-width: 18px; font-size: 12.5px; }
+    .dish-flag { font-size: 10px; padding: 1px 6px; }
+    .dish-off { padding: 2px 6px; font-size: 10.5px; line-height: 1.25; }
+
+    .till-order-head, .till-block { padding: 8px 12px; }
+    .till-actions .pos-complete { min-height: 42px; font-size: 14.5px; }
+    .till-actions-row .btn { min-height: 34px; }
+}
+
+@media (max-width: 359.98px) {
+    body.pos-mode .page-actions > .btn svg { display: none; }
+    .dish-grid { gap: 6px; }
+    .dish-foot { flex-wrap: wrap; }
+}
