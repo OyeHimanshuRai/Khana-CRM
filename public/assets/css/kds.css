@@ -469,3 +469,19 @@
     .kds-board { grid-template-columns: 1fr; }
     .kds-col-body { max-height: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Wall screen (?kiosk=1)
+   ---------------------------------------------------------------------------
+   The kitchen monitor shows the board and nothing else: the sidebar and
+   header go, and the page uses the whole width. Sound and Full screen stay in
+   the page header, because a browser will not play a bell until somebody has
+   tapped once. */
+body.kds-kiosk .sidebar,
+body.kds-kiosk .header,
+body.kds-kiosk .app-footer,
+body.kds-kiosk .sidebar-backdrop { display: none; }
+body.kds-kiosk .app-main { margin-left: 0; padding-top: 0; }
+body.kds-kiosk .app-content { max-width: none; padding: 14px 18px 24px; }
+body.kds-kiosk .page-header { margin-bottom: 12px; }
+body.kds-kiosk .page-header .crumbs, body.kds-kiosk .breadcrumbs { display: none; }

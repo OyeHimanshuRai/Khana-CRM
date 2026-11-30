@@ -11,6 +11,7 @@ use App\Support\CurrentShop;
 use App\Support\GuardSession;
 use App\Support\Realm;
 use App\Support\SiteBrand;
+use App\Support\StaffHome;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -91,7 +92,7 @@ class LoginController extends Controller
          */
         $target = Realm::intendedFor(
             (string) $request->session()->pull('url.intended', ''),
-            route($user->isSuperAdmin() ? 'admin.platform.dashboard' : 'admin.dashboard'),
+            route(StaffHome::routeFor($user)),
         );
 
         if ($request->expectsJson()) {

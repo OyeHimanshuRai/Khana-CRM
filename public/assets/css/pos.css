@@ -536,7 +536,12 @@
     align-items: center;
 }
 
+/* A phone keeps quantity, note and Add on one row: a captain adds a dozen dishes in a round, and a button
+   on a row of its own made every dish three times as tall as it needed to be. */
 @media (max-width: 560px) {
-    .staff-dish-add { grid-template-columns: 72px 1fr; }
-    .staff-dish-add button { grid-column: 1 / -1; }
+    .staff-dish { padding: 8px 12px; }
+    .staff-dish-add { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 6px; }
+    .staff-dish-add .form-control { min-width: 0; }
+    .staff-dish-add input[type="number"] { padding-left: 8px; padding-right: 4px; text-align: center; }
+    .staff-dish-add button { min-height: 40px; padding: 0 16px; }
 }

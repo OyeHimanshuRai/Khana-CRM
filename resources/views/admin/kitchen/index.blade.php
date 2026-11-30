@@ -1,6 +1,7 @@
 @extends('admin.layouts.app')
 
 @section('title', 'Kitchen Display')
+@section('body-class', ($kiosk ?? false) ? 'kds-kiosk' : '')
 
 @section('content')
     <x-page-header
@@ -28,6 +29,22 @@
             <button type="button" class="btn btn-sm" data-kds-sound aria-pressed="false">
                 <x-icon name="bell" :size="15" /> <span data-kds-sound-label>Sound off</span>
             </button>
+
+            {{--
+                The wall screen: the board on its own, with the station this
+                screen is on kept in the address, so the link can be saved as
+                the kitchen monitor's home page.
+            --}}
+            @if ($kiosk ?? false)
+                <a class="btn btn-sm" href="{{ route('admin.kitchen.index', ['station' => $station?->id ?? 'all']) }}">
+                    <x-icon name="list" :size="15" /> Exit wall screen
+                </a>
+            @else
+                <a class="btn btn-sm" href="{{ route('admin.kitchen.index', ['station' => $station?->id ?? 'all', 'kiosk' => 1]) }}"
+                   title="Hides the menu so the board fills the screen. Save this address as the kitchen monitor's home page.">
+                    <x-icon name="grid" :size="15" /> Wall screen
+                </a>
+            @endif
 
             @allows('kitchen.stations.view')
                 <a class="btn btn-sm" href="{{ route('admin.kitchen-stations.index') }}">
@@ -61,14 +78,14 @@
             --}}
             <nav class="kds-tabs" aria-label="Kitchen station">
                 <a class="kds-tab {{ $station ? '' : 'is-on' }}"
-                   href="{{ route('admin.kitchen.index', ['station' => 'all']) }}"
+                   href="{{ route('admin.kitchen.index', ['station' => 'all', 'kiosk' => ($kiosk ?? false) ? 1 : null]) }}"
                    @if (! $station) aria-current="page" @endif>
                     All stations
                 </a>
 
                 @foreach ($stations as $one)
                     <a class="kds-tab {{ $station?->id === $one->id ? 'is-on' : '' }}"
-                       href="{{ route('admin.kitchen.index', ['station' => $one->id]) }}"
+                       href="{{ route('admin.kitchen.index', ['station' => $one->id, 'kiosk' => ($kiosk ?? false) ? 1 : null]) }}"
                        @if ($station?->id === $one->id) aria-current="page" @endif>
                         {{ $one->name }}
                     </a>

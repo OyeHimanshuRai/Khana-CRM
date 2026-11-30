@@ -81,6 +81,8 @@ class KitchenController extends Controller
         $data = [
             'stations' => $stations,
             'station' => $station,
+            // A screen bolted to a wall: no sidebar or header, only the board. See kds.css.
+            'kiosk' => $request->boolean('kiosk'),
             'tickets' => $tickets,
             'type' => $type,
             'types' => Order::TYPES,
