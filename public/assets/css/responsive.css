@@ -9,10 +9,10 @@
 
 /* ------------------------------------------------------------ dialogs */
 /* Never wider than the screen minus a margin, whatever size it asks for. */
-.modal-dialog { max-width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
-.modal-dialog.is-sm { max-width: min(420px, calc(100vw - 24px)); }
-.modal-dialog.is-md { max-width: min(660px, calc(100vw - 24px)); }
-.modal-dialog.is-lg { max-width: min(880px, calc(100vw - 24px)); }
+.modal-dialog { max-width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.modal-dialog.is-sm { max-width: min(380px, calc(100vw - 24px)); }
+.modal-dialog.is-md { max-width: min(560px, calc(100vw - 24px)); }
+.modal-dialog.is-lg { max-width: min(720px, calc(100vw - 24px)); }
 .modal-head > :first-child { min-width: 0; }
 .modal-title, .modal-sub { overflow-wrap: anywhere; }
 .modal-body img, .modal-body video, .modal-body iframe { max-width: 100%; }
@@ -180,5 +180,65 @@ pre { max-width: 100%; overflow-x: auto; }
 
 /* Large screens: keep line lengths and cards from stretching without end. */
 @media (min-width: 1920px) {
-    .modal-dialog.is-lg { max-width: 960px; }
+    .modal-dialog.is-lg { max-width: 760px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Compact, professional forms
+   ---------------------------------------------------------------------------
+   One set of sizes for every form and dialog: 36px controls, 12px between
+   fields, snug cards. Dialogs were 880px wide with 40px inputs and 18-20px
+   gaps; that filled the screen with air. A phone keeps 16px type in a field
+   (below that iOS zooms the page on focus) but a 40px height. */
+:root {
+    --control-h: 36px;
+    --control-h-sm: 30px;
+    --control-h-lg: 40px;
+    --control-h-touch: 40px;
+}
+
+.field { margin-bottom: 12px; }
+label, .form-label { font-size: 12.5px; margin-bottom: 4px; }
+.form-control, input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="search"], input[type="date"], input[type="datetime-local"], input[type="time"],
+input[type="month"], input[type="week"], input[type="url"], input[type="tel"], select, textarea { font-size: 13.5px; padding-left: 11px; padding-right: 11px; }
+textarea { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.form-hint { font-size: 12px; margin-top: 3px; line-height: 1.35; }
+.form-row, .settings-grid { gap: 0 14px; }
+.form-section { margin-top: 16px; }
+.form-section-title { padding-bottom: 6px; margin-bottom: 8px; }
+
+.card-header, .card-head { padding: 12px 16px; }
+.card-body { padding: 16px; }
+.card-footer { padding: 10px 16px; }
+.card + .card { margin-top: 14px; }
+
+.btn { padding-left: 12px; padding-right: 12px; }
+
+/* Dialogs */
+.modal-head { padding: 12px 12px 10px 18px; }
+.modal-title { font-size: 15px; }
+.modal-sub { font-size: 12.5px; margin-top: 1px; }
+.modal-head [data-modal-close] { width: 30px; height: 30px; }
+.modal-body { padding: 14px 18px; }
+.modal-body .field { margin-bottom: 10px; }
+.modal-actions { margin-top: 6px; padding-top: 10px; gap: 8px; }
+
+/* Phone and touch screens: type stays 16px, everything else is snug. */
+@media (pointer: coarse), (max-width: 767.98px) {
+    .form-control, input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+    input[type="search"], input[type="date"], input[type="datetime-local"], input[type="time"],
+    input[type="tel"], input[type="url"], select { min-height: 40px; height: 40px; font-size: 16px; }
+    textarea { min-height: 72px; font-size: 16px; }
+    .btn { min-height: 40px; }
+    .btn-sm { min-height: 34px; }
+    .field { margin-bottom: 10px; }
+    label, .form-label { font-size: 12.5px; margin-bottom: 3px; }
+    .card-body { padding: 12px 14px; }
+    .card-header, .card-head { padding: 10px 14px; }
+    .card-footer { padding: 8px 14px; }
+    .modal-head { padding: 10px 10px 8px 14px; }
+    .modal-body { padding: 10px 14px; }
+    .modal-body .field { margin-bottom: 8px; }
+    .form-section { margin-top: 12px; }
 }
