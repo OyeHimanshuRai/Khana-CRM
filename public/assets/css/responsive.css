@@ -268,3 +268,32 @@ textarea { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
     .table-bill-card .table-wrap .table th:last-child, .table-bill-card .table-wrap .table td:last-child { padding-right: 12px; }
     .table-bill-card .table-wrap { overflow-x: hidden; }
 }
+
+/* ---------------------------------------------------------------------------
+   Staff app bar (install / notifications), see public/assets/js/staff-app.js
+   --------------------------------------------------------------------------- */
+.staff-app-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 1060;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+}
+.staff-app-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.staff-app-text strong { font-size: 14px; color: var(--heading); }
+.staff-app-actions { flex: none; display: flex; gap: 6px; }
+@media (max-width: 420px) {
+    .staff-app-bar { flex-wrap: wrap; }
+    .staff-app-actions { width: 100%; justify-content: flex-end; }
+}
+@media print { .staff-app-bar { display: none; } }

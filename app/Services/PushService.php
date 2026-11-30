@@ -62,6 +62,48 @@ class PushService
     }
 
     /**
+     * The phones of the people who work the pass at a branch.
+     *
+     * Everyone who may see the kitchen board and has not switched the kitchen
+     * ticket off - except those who already get the "new order" alert, which
+     * the owner and managers do. Without that exclusion the owner's phone
+     * would buzz twice for one ticket.
+     *
+     * @return Collection<int, DeviceToken>
+     */
+    public function kitchenDevices(int $shopId): Collection
+    {
+        return DeviceToken::query()
+            ->withoutGlobalScopes()
+            ->where('shop_id', $shopId)
+            ->webPush()
+            ->with(['user' => fn ($q) => $q->withoutGlobalScopes()])
+            ->get()
+            ->filter(fn (DeviceToken $device) => $device->user !== null
+                && $device->user->is_active
+                && $device->user->can('kitchen.tickets.view')
+                && ! $device->user->can('sales.orders.view')
+                && \App\Support\NotificationPreferences::wants($device->user, \App\Support\NotificationPreferences::KITCHEN_TICKET, 'push'))
+            ->values();
+    }
+
+    /** A new ticket, to the kitchen's phones. Never load-bearing, like everything here. */
+    public function toKitchen(int $shopId, string $title, string $body, ?string $url = null): int
+    {
+        if (! $this->isEnabled()) {
+            return 0;
+        }
+
+        try {
+            return $this->send($this->kitchenDevices($shopId), $title, $body, $url);
+        } catch (Throwable $e) {
+            report($e);
+
+            return 0;
+        }
+    }
+
+    /**
      * @param  Collection<int, DeviceToken>  $devices
      */
     public function send(Collection $devices, string $title, string $body, ?string $url = null): int

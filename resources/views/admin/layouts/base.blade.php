@@ -9,6 +9,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
+    {{-- The staff app: installable from the browser's menu, opens on the person's own screen (see StaffManifestController). --}}
+    <link rel="manifest" href="{{ route('staff.manifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ \Illuminate\Support\Str::limit(\App\Models\Setting::get('company_name', config('app.name')), 12, '') }}">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="{{ $forceLight ? '#f5f5f7' : '#0b0b0d' }}" media="(prefers-color-scheme: dark)">
     {{--
@@ -172,6 +179,10 @@
             window.__notifyPrefs = JSON.parse(document.getElementById('notify-prefs').textContent);
         } catch (e) { /* defaults: everything on */ }
     </script>
+    @if (app(\App\Services\PushService::class)->isEnabled())
+        {{-- The PUBLIC half of the Web Push key, which a browser needs to subscribe. The private half never leaves the server. --}}
+        <script>window.__push = {{ \Illuminate\Support\Js::from(['publicKey' => config('push.vapid.public_key'), 'url' => route('admin.devices.webpush')]) }};</script>
+    @endif
 @endauth
 
 @foreach ([
@@ -242,6 +253,12 @@
      | platform has configured Firebase.
      */
     'js/firebase-push.js',
+    /*
+     | The installed staff app: registers the service worker, offers "Add to
+     | home screen" and "Notify me on this phone" (Web Push). Everything is an
+     | offer; nothing happens until a person says yes.
+     */
+    'js/staff-app.js',
     /*
      | Ctrl/Cmd+K: jump to any screen this person may open. Built from the
      | sidebar, so it can only ever offer what the sidebar offers.

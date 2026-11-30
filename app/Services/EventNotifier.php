@@ -77,6 +77,14 @@ class EventNotifier
                 can: 'sales.orders.view',
                 expiresAt: now()->addDay(),
             );
+
+            // The kitchen's own phones: the cooks have no "orders" permission, so the alert above never reaches them.
+            app(\App\Services\PushService::class)->toKitchen(
+                $shop->id,
+                "New order {$order->order_number} · {$where}",
+                sprintf('%d item%s', $items, $items === 1 ? '' : 's').($order->guest_name ? ' · '.$order->guest_name : ''),
+                \App\Support\Realm::customerUrl(route('admin.kitchen.index')),
+            );
         });
     }
 

@@ -424,6 +424,14 @@ Route::post('billing/webhook', \App\Http\Controllers\BillingWebhookController::c
 */
 Route::get('t/manifest.json', TableManifestController::class)->name('table.manifest');
 
+/*
+| The staff app (PWA): its manifest and the page a phone shows with no connection.
+| Public, like the guest menu's - see StaffManifestController. The service worker is
+| the same public/sw.js the guest menu uses, so the two never replace each other.
+*/
+Route::get('app.webmanifest', \App\Http\Controllers\StaffManifestController::class)->name('staff.manifest');
+Route::get('offline', fn () => response()->view('offline'))->name('offline');
+
 Route::get('t/feedback', [TableFeedbackController::class, 'show'])->name('table.feedback');
 
 Route::post('t/feedback', [TableFeedbackController::class, 'store'])
@@ -557,6 +565,17 @@ Route::prefix('superadmin')->name('admin.')->group(function () {
         Route::post('devices/fcm', [\App\Http\Controllers\Admin\DeviceTokenController::class, 'storeFcm'])
             ->middleware('throttle:20,1')
             ->name('devices.fcm');
+
+        // The installed app's door and its Web Push registration (see public/assets/js/staff-app.js).
+        Route::get('app', function () {
+            return redirect()->route(\App\Support\StaffHome::routeFor(request()->user()));
+        })->name('app.home');
+        Route::post('devices/webpush', [\App\Http\Controllers\Admin\DeviceTokenController::class, 'storeWebPush'])
+            ->middleware('throttle:20,1')
+            ->name('devices.webpush');
+        Route::delete('devices/webpush', [\App\Http\Controllers\Admin\DeviceTokenController::class, 'destroyWebPush'])
+            ->middleware('throttle:20,1')
+            ->name('devices.webpush.destroy');
         Route::get('alerts', [AlertController::class, 'index'])->name('alerts.index');
         Route::put('alerts/read-all', [AlertController::class, 'readAll'])->name('alerts.read-all');
         Route::put('alerts/{alert}/read', [AlertController::class, 'read'])
