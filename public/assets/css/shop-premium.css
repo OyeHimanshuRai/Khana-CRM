@@ -295,7 +295,16 @@ a.shop-way:hover .shop-way-arrow { transform: translateX(4px); }
     .shop-grid-scroll > .shop-card { flex: 0 0 68%; scroll-snap-align: start; }
 }
 
-.shop-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--shop-border); border-radius: var(--shop-r-lg); box-shadow: var(--shop-sh-1); transition: transform .3s var(--shop-ease), box-shadow .3s var(--shop-ease), border-color .2s; }
+.shop-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--shop-border);
+    /* border-radius: var(--shop-r-lg); */
+    box-shadow: var(--shop-sh-1);
+}
 .shop-card-media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(145deg, #f6efe4, #efe4d2); }
 .shop-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--shop-ease); }
 .shop-card-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #c9b7a0; }
