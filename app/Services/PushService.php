@@ -64,8 +64,8 @@ class PushService
     /**
      * The phones of the people who work the pass at a branch.
      *
-     * Everyone who may see the kitchen board and has not switched the kitchen
-     * ticket off - except those who already get the "new order" alert, which
+     * Everyone who works the kitchen line (may move a ticket along) and has not
+     * switched the kitchen ticket off - except those who already get the "new order" alert, which
      * the owner and managers do. Without that exclusion the owner's phone
      * would buzz twice for one ticket.
      *
@@ -81,7 +81,9 @@ class PushService
             ->get()
             ->filter(fn (DeviceToken $device) => $device->user !== null
                 && $device->user->is_active
-                && $device->user->can('kitchen.tickets.view')
+                // The people who work the line (cook, runner), not everyone who may merely look at the board:
+                // a cashier can see tickets and must not buzz for every one.
+                && $device->user->can('kitchen.tickets.advance')
                 && ! $device->user->can('sales.orders.view')
                 && \App\Support\NotificationPreferences::wants($device->user, \App\Support\NotificationPreferences::KITCHEN_TICKET, 'push'))
             ->values();
