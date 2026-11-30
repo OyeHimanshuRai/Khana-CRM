@@ -49,7 +49,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="card" data-ajax-list="{{ route('admin.table-bills.show', $session) }}">
+    <div class="card table-bill-card" data-ajax-list="{{ route('admin.table-bills.show', $session) }}">
         <div data-ajax-list-content>
             @include('admin.table-bills._bill')
         </div>

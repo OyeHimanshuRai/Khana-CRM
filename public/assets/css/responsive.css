@@ -244,3 +244,27 @@ textarea { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
     .modal-body .field { margin-bottom: 8px; }
     .form-section { margin-top: 12px; }
 }
+
+/* ---------------------------------------------------------------------------
+   Table bill (one table's check and settle form)
+   ---------------------------------------------------------------------------
+   The bill is a grid of fields written for a dialog, which pads its own body.
+   On its own page it sat inside a bare card, so the food table, the payable
+   figure and the payment fields ran straight into the card's border. The card
+   now pads what it holds, and the item list sits in its own outlined box. */
+.table-bill-card [data-ajax-list-content] > .settings-grid { padding: 18px 20px 20px; gap: 14px; }
+.table-bill-card .table-wrap { border: 1px solid var(--rule); border-radius: var(--radius); }
+.table-bill-card .table-wrap .table th:first-child, .table-bill-card .table-wrap .table td:first-child { padding-left: 16px; }
+.table-bill-card .table-wrap .table th:last-child, .table-bill-card .table-wrap .table td:last-child { padding-right: 16px; }
+.table-bill-card .dash-alert { margin-bottom: 12px; }
+.table-bill-card .modal-actions { position: static; margin-top: 4px; padding: 14px 0 0; background: transparent; }
+@media (max-width: 640px) {
+    .table-bill-card [data-ajax-list-content] > .settings-grid { padding: 12px; gap: 12px; }
+    /* Four columns fit a phone; the ticket round is the one a cashier can do without. */
+    .table-bill-card .table-wrap > .table > thead th:nth-child(2),
+    .table-bill-card .table-wrap > .table > tbody td:nth-child(2) { display: none; }
+    .table-bill-card .table-wrap .table th, .table-bill-card .table-wrap .table td { padding: 10px 8px; }
+    .table-bill-card .table-wrap .table th:first-child, .table-bill-card .table-wrap .table td:first-child { padding-left: 12px; }
+    .table-bill-card .table-wrap .table th:last-child, .table-bill-card .table-wrap .table td:last-child { padding-right: 12px; }
+    .table-bill-card .table-wrap { overflow-x: hidden; }
+}
