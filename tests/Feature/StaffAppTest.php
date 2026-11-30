@@ -213,4 +213,16 @@ class StaffAppTest extends TestCase
     {
         $this->get('/app-icon/192.png')->assertOk()->assertHeader('Content-Type', 'image/png');
     }
+
+    public function test_the_site_vouches_for_the_android_apps(): void
+    {
+        $response = $this->get('/.well-known/assetlinks.json')->assertOk();
+
+        $links = $response->json();
+        $this->assertSame(['tech.restroone.staff', 'tech.restroone.jaipur'], collect($links)->pluck('target.package_name')->all());
+        $this->assertSame('android_app', $links[0]['target']['namespace']);
+        $this->assertSame(['delegate_permission/common.handle_all_urls'], $links[0]['relation']);
+        $this->assertNotEmpty($links[0]['target']['sha256_cert_fingerprints']);
+        $this->assertMatchesRegularExpression('/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/', $links[0]['target']['sha256_cert_fingerprints'][0]);
+    }
 }

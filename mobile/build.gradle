@@ -1,0 +1,4 @@
+// Top-level build file. The Android Gradle Plugin version is the one thing to change when the toolchain moves on.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

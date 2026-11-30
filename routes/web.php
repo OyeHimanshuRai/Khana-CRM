@@ -431,6 +431,17 @@ Route::get('t/manifest.json', TableManifestController::class)->name('table.manif
 */
 Route::get('app.webmanifest', \App\Http\Controllers\StaffManifestController::class)->name('staff.manifest');
 Route::get('offline', fn () => response()->view('offline'))->name('offline');
+// Vouches for the Android apps (mobile/) so Chrome hides its address bar inside them - see config/mobile.php.
+Route::get('.well-known/assetlinks.json', function () {
+    return response()->json(collect(config('mobile.packages'))->map(fn (string $package) => [
+        'relation' => ['delegate_permission/common.handle_all_urls'],
+        'target' => [
+            'namespace' => 'android_app',
+            'package_name' => $package,
+            'sha256_cert_fingerprints' => config('mobile.fingerprints'),
+        ],
+    ])->values()->all())->setPublic()->setMaxAge(3600);
+})->name('assetlinks');
 Route::get('app-icon/{size}.png', \App\Http\Controllers\StaffIconController::class)->whereNumber('size')->name('staff.icon');
 
 Route::get('t/feedback', [TableFeedbackController::class, 'show'])->name('table.feedback');
