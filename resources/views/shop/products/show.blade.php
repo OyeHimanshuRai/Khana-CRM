@@ -9,107 +9,129 @@
         $mrp = $product->mrpFor($shop->id);
         $price = $product->counterPriceFor($shop->id);
         $images = $product->images;
+        $dot = $product->foodTypeDot();
+        $off = $mrp > $price && $mrp > 0 ? (int) round(($mrp - $price) / $mrp * 100) : 0;
     @endphp
 
     <div class="shop-crumbs">
-        <a href="{{ route('shop.home', $shop) }}">Home</a> &rsaquo;
+        <a href="{{ route('shop.home', $shop) }}">Home</a>
+        <x-shop-icon name="chevron-down" :size="12" class="shop-crumb-sep" />
+        <a href="{{ route('shop.catalog', $shop) }}">Menu</a>
         @if ($product->category)
-            <a href="{{ route('shop.category', [$shop, $product->category]) }}">{{ $product->category->name }}</a> &rsaquo;
+            <x-shop-icon name="chevron-down" :size="12" class="shop-crumb-sep" />
+            <a href="{{ route('shop.category', [$shop, $product->category]) }}">{{ $product->category->name }}</a>
         @endif
-        {{ $product->name }}
     </div>
 
     <div class="shop-pdp">
-        <div class="shop-pdp-media">
-            @if ($images->isNotEmpty())
-                <img src="{{ $images->first()->url() }}" alt="{{ $product->name }}">
-            @else
-                <span style="color:var(--shop-muted);">No image</span>
+        <div class="shop-pdp-gallery" data-shop-gallery>
+            <div class="shop-pdp-media">
+                @if ($images->isNotEmpty())
+                    <img src="{{ $images->first()->url() }}" alt="{{ $product->name }}" data-shop-gallery-main fetchpriority="high">
+                @else
+                    <span class="shop-pdp-noimage"><x-shop-icon name="menu" :size="48" /> No photo yet</span>
+                @endif
+                @if ($dot)
+                    <span class="shop-veg shop-veg-lg" style="--mark: {{ $dot }}" title="{{ $product->foodTypeLabel() }}"></span>
+                @endif
+            </div>
+            @if ($images->count() > 1)
+                <div class="shop-pdp-thumbs">
+                    @foreach ($images as $image)
+                        <button type="button" class="{{ $loop->first ? 'is-active' : '' }}" data-shop-thumb="{{ $image->url() }}" aria-label="Show photo {{ $loop->iteration }}">
+                            <img src="{{ $image->url() }}" alt="" loading="lazy">
+                        </button>
+                    @endforeach
+                </div>
             @endif
         </div>
 
-        <div>
+        <div class="shop-pdp-info">
+            @if ($product->category)
+                <span class="shop-home-kicker">{{ $product->category->name }}</span>
+            @endif
             <h1 class="shop-h1">{{ $product->name }}</h1>
 
             @if ($product->brand)
-                <div style="color:var(--shop-muted);margin-bottom:10px;">{{ $product->brand->name }}</div>
+                <div class="shop-pdp-brand">{{ $product->brand->name }}</div>
             @endif
 
-            <div style="margin-bottom:14px;">
-                <span class="shop-price" style="font-size:22px;">₹{{ number_format($price, 2) }}</span>
+            <div class="shop-pdp-price">
+                <span class="shop-price">₹{{ number_format($price, 2) }}</span>
                 @if ($mrp > $price)
                     <span class="shop-price-mrp">₹{{ number_format($mrp, 2) }}</span>
+                    <span class="shop-off shop-off-inline">{{ $off }}% off</span>
                 @endif
             </div>
+            <div class="shop-pdp-tax">Inclusive of all taxes</div>
 
             @if ($block)
-                <div class="shop-badge shop-badge-danger" style="margin-bottom:16px;">{{ $block }}</div>
+                <div class="shop-badge shop-badge-danger">{{ $block }}</div>
             @elseif ($product->isLowStock($shop->id))
-                <div class="shop-badge shop-badge-warning" style="margin-bottom:16px;">Only {{ rtrim(rtrim(number_format($stock, 2), '0'), '.') }} {{ $product->unit?->code }} left</div>
+                <div class="shop-badge shop-badge-warning">Only {{ rtrim(rtrim(number_format($stock, 2), '0'), '.') }} {{ $product->unit?->code }} left</div>
             @elseif ($product->tracksStock())
-                <div class="shop-badge shop-badge-success" style="margin-bottom:16px;">In stock</div>
+                <div class="shop-badge shop-badge-success">In stock</div>
             @else
-                <div class="shop-badge shop-badge-success" style="margin-bottom:16px;">Available</div>
+                <div class="shop-badge shop-badge-success">Available</div>
             @endif
 
-            <form action="{{ route('shop.cart.add', $shop) }}" method="POST" data-ajax style="display:flex;gap:10px;align-items:center;margin-bottom:22px;">
+            @if ($product->short_description)
+                <p class="shop-pdp-lead">{{ $product->short_description }}</p>
+            @endif
+
+            <form action="{{ route('shop.cart.add', $shop) }}" method="POST" data-ajax data-toast-success="false" class="shop-pdp-buy">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <div class="shop-qty">
-                    <button type="button" onclick="this.nextElementSibling.stepDown()">&minus;</button>
-                    <input type="number" name="quantity" value="1" min="1" step="1">
-                    <button type="button" onclick="this.previousElementSibling.stepUp()">+</button>
+                    <button type="button" onclick="this.nextElementSibling.stepDown()" aria-label="One less"><x-shop-icon name="minus" :size="16" /></button>
+                    <input type="number" name="quantity" value="1" min="1" step="1" aria-label="Quantity">
+                    <button type="button" onclick="this.previousElementSibling.stepUp()" aria-label="One more"><x-shop-icon name="plus" :size="16" /></button>
                 </div>
-                <button type="submit" class="shop-btn" @disabled($block !== null)>Add to cart</button>
+                <button type="submit" class="shop-btn shop-btn-grow" @disabled($block !== null)>
+                    <x-shop-icon name="cart" :size="18" /> Add to cart
+                </button>
 
                 @auth('customer')
-                    <button type="button" class="shop-btn shop-btn-outline"
+                    <button type="button" class="shop-icon-btn shop-heart" aria-label="Add to wishlist"
                         onclick="fetch('{{ route('shop.wishlist.toggle', [$shop, $product]) }}', {method:'POST', headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'}}).then(r=>r.json()).then(d=>Toast.success(d.message))">
-                        ♥ Wishlist
+                        <x-shop-icon name="heart" :size="20" />
                     </button>
                 @endauth
             </form>
 
-            @if ($product->short_description)
-                <p>{{ $product->short_description }}</p>
-            @endif
-
-            <table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:14px;">
+            <dl class="shop-facts">
                 @if ($product->manufacturer)
-                    <tr><td style="padding:6px 0;color:var(--shop-muted);">Manufacturer</td><td>{{ $product->manufacturer }}</td></tr>
+                    <div><dt>Manufacturer</dt><dd>{{ $product->manufacturer }}</dd></div>
                 @endif
                 @if ($product->foodTypeLabel())
-                    <tr>
-                        <td style="padding:6px 0;color:var(--shop-muted);">Food type</td>
-                        <td>
-                            {{-- The mark and the words together: colour alone
-                                 is not a label anybody can rely on. --}}
-                            <span style="display:inline-block;width:9px;height:9px;border-radius:2px;
-                                         background:{{ $product->foodTypeDot() }};margin-right:5px"
-                                  aria-hidden="true"></span>
+                    <div>
+                        <dt>Food type</dt>
+                        <dd>
+                            {{-- The mark and the words together: colour alone is not a label anybody can rely on. --}}
+                            <span class="shop-veg shop-veg-inline" style="--mark: {{ $dot }}" aria-hidden="true"></span>
                             {{ $product->foodTypeLabel() }}
-                        </td>
-                    </tr>
+                        </dd>
+                    </div>
                 @endif
                 @if ($product->spiceLabel())
-                    <tr><td style="padding:6px 0;color:var(--shop-muted);">Spice</td><td>{{ $product->spiceLabel() }}</td></tr>
+                    <div><dt>Spice</dt><dd>{{ $product->spiceLabel() }}</dd></div>
                 @endif
                 @if ($product->serves)
-                    <tr><td style="padding:6px 0;color:var(--shop-muted);">Serves</td><td>{{ $product->serves }}</td></tr>
+                    <div><dt>Serves</dt><dd>{{ $product->serves }}</dd></div>
                 @endif
-            </table>
+            </dl>
 
             @if ($product->description)
-                <div style="margin-top:20px;">
-                    <h2 class="shop-h2">Description</h2>
+                <div class="shop-pdp-section">
+                    <h2 class="shop-h3">About this dish</h2>
                     <div>{!! nl2br(e($product->description)) !!}</div>
                 </div>
             @endif
 
             @if (filled($product->food_tags))
-                <div style="margin-top:20px;">
-                    <h2 class="shop-h2">Good to know</h2>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <div class="shop-pdp-section">
+                    <h2 class="shop-h3">Good to know</h2>
+                    <div class="shop-tags">
                         @foreach ($product->food_tags as $tag)
                             <span class="shop-badge">{{ $tag }}</span>
                         @endforeach
@@ -120,11 +142,18 @@
     </div>
 
     @if ($related->isNotEmpty())
-        <h2 class="shop-h2" style="margin-top:40px;">You may also like</h2>
-        <div class="shop-grid">
-            @foreach ($related as $item)
-                @include('shop.catalog._product-card', ['product' => $item])
-            @endforeach
-        </div>
+        <section class="shop-home-section shop-related">
+            <div class="shop-home-section-heading">
+                <div>
+                    <span class="shop-home-kicker">Pairs well with</span>
+                    <h2 class="shop-h2">You may also like</h2>
+                </div>
+            </div>
+            <div class="shop-grid shop-grid-scroll">
+                @foreach ($related as $item)
+                    @include('shop.catalog._product-card', ['product' => $item])
+                @endforeach
+            </div>
+        </section>
     @endif
 @endsection

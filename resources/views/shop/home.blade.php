@@ -111,6 +111,26 @@
         @endif
     </section>
 
+    {{-- Three ways to eat, the three this storefront really offers. --}}
+    <section class="shop-ways" aria-label="Ways to order">
+        <a href="{{ route('shop.catalog', $shop) }}" class="shop-way">
+            <span class="shop-way-icon"><x-shop-icon name="bag" :size="24" /></span>
+            <span><strong>Order online</strong><small>Pick your dishes and check out in a minute.</small></span>
+            <x-shop-icon name="arrow-right" :size="18" class="shop-way-arrow" />
+        </a>
+        @if (\App\Support\OnlineBooking::isOpen($shop))
+            <a href="{{ route('shop.book', $shop) }}" class="shop-way">
+                <span class="shop-way-icon"><x-shop-icon name="calendar" :size="24" /></span>
+                <span><strong>Book a table</strong><small>Choose a day and time that suits you.</small></span>
+                <x-shop-icon name="arrow-right" :size="18" class="shop-way-arrow" />
+            </a>
+        @endif
+        <div class="shop-way">
+            <span class="shop-way-icon"><x-shop-icon name="qr" :size="24" /></span>
+            <span><strong>Dining in?</strong><small>Scan the QR code on your table to order from your seat.</small></span>
+        </div>
+    </section>
+
     @if ($categories->isNotEmpty())
         <section class="shop-home-section" id="shop-categories">
             <div class="shop-home-section-heading">
@@ -118,14 +138,20 @@
                     <span class="shop-home-kicker">Something for every craving</span>
                     <h2 class="shop-h2">Explore our menu</h2>
                 </div>
-                <span class="shop-home-heading-note">Made fresh. Served with love.</span>
+                <a href="{{ route('shop.catalog', $shop) }}" class="shop-home-view-all">All dishes <x-shop-icon name="arrow-right" :size="16" /></a>
             </div>
             <div class="shop-home-categories">
                 @foreach ($categories as $category)
                     <a href="{{ route('shop.category', [$shop, $category]) }}" class="shop-home-category">
-                        <span class="shop-home-category-mark" aria-hidden="true">✳</span>
-                        <span>{{ $category->name }}</span>
-                        <span class="shop-home-category-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="shop-home-category-mark" aria-hidden="true">
+                            @if (method_exists($category, 'imageUrl') && $category->imageUrl())
+                                <img src="{{ $category->imageUrl() }}" alt="" loading="lazy">
+                            @else
+                                {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($category->name, 0, 1)) }}
+                            @endif
+                        </span>
+                        <span class="shop-home-category-name">{{ $category->name }}</span>
+                        <x-shop-icon name="arrow-right" :size="16" class="shop-home-category-arrow" />
                     </a>
                 @endforeach
             </div>
@@ -139,13 +165,24 @@
                     <span class="shop-home-kicker">A few things we love</span>
                     <h2 class="shop-h2">House favorites</h2>
                 </div>
-                <a href="{{ route('shop.catalog', $shop) }}" class="shop-home-view-all">Full menu <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ route('shop.catalog', $shop) }}" class="shop-home-view-all">Full menu <x-shop-icon name="arrow-right" :size="16" /></a>
             </div>
-            <div class="shop-grid">
+            <div class="shop-grid shop-grid-scroll">
                 @foreach ($featured as $product)
                     @include('shop.catalog._product-card', ['product' => $product])
                 @endforeach
             </div>
+        </section>
+    @endif
+
+    @if (\App\Support\OnlineBooking::isOpen($shop))
+        <section class="shop-cta">
+            <div>
+                <span class="shop-home-kicker">Celebrating something?</span>
+                <h2 class="shop-h2">Reserve your table with us</h2>
+                <p>Tell us the day, the time and how many of you are coming. We will have it ready.</p>
+            </div>
+            <a href="{{ route('shop.book', $shop) }}" class="shop-btn shop-btn-light">Book a table <x-shop-icon name="arrow-right" :size="16" /></a>
         </section>
     @endif
 
@@ -155,7 +192,7 @@
                 <span class="shop-home-kicker">Just out of the kitchen</span>
                 <h2 class="shop-h2">Fresh from our kitchen</h2>
             </div>
-            <a href="{{ route('shop.catalog', $shop) }}" class="shop-home-view-all">Full menu <span aria-hidden="true">&rarr;</span></a>
+            <a href="{{ route('shop.catalog', $shop) }}" class="shop-home-view-all">Full menu <x-shop-icon name="arrow-right" :size="16" /></a>
         </div>
         @if ($latest->isEmpty())
             <div class="shop-empty">No products published yet.</div>

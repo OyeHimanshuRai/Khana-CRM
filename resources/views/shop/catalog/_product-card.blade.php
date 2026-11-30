@@ -3,54 +3,69 @@
     $mrp = $product->mrpFor($shop->id);
     $price = $product->counterPriceFor($shop->id);
     $image = $product->images->first()?->url();
+    $dot = $product->foodTypeDot();
+    $off = $mrp > $price && $mrp > 0 ? (int) round(($mrp - $price) / $mrp * 100) : 0;
+    $href = route('shop.product', [$shop, $product]);
 @endphp
 
-<div class="shop-card">
-    <a href="{{ route('shop.product', [$shop, $product]) }}" class="shop-card-media">
+<article class="shop-card {{ $block ? 'is-off' : '' }}">
+    <a href="{{ $href }}" class="shop-card-media" tabindex="-1" aria-hidden="true">
         @if ($image)
-            <img src="{{ $image }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
+            <img src="{{ $image }}" alt="" loading="lazy" decoding="async">
         @else
             <span class="shop-card-placeholder">
-                <span class="shop-card-placeholder-mark" aria-hidden="true"></span>
-                <span>Image coming soon</span>
+                <x-shop-icon name="menu" :size="34" />
             </span>
+        @endif
+
+        @if ($dot)
+            {{-- The veg / non-veg mark, with its words for anybody who cannot tell the colours apart. --}}
+            <span class="shop-veg" style="--mark: {{ $dot }}" title="{{ $product->foodTypeLabel() }}"></span>
+        @endif
+
+        @if ($product->is_featured && ! $block)
+            <span class="shop-ribbon"><x-shop-icon name="star" :size="12" /> Featured</span>
+        @endif
+
+        @if ($off > 0 && ! $block)
+            <span class="shop-off">{{ $off }}% off</span>
+        @endif
+
+        @if ($block)
+            <span class="shop-card-block">{{ $block }}</span>
         @endif
     </a>
 
     <div class="shop-card-body">
-        <a href="{{ route('shop.product', [$shop, $product]) }}" class="shop-card-name">{{ $product->name }}</a>
-
-        @if ($product->brand)
-            <div class="shop-card-meta">{{ $product->brand->name }}</div>
+        @if ($product->category)
+            <span class="shop-card-meta">{{ $product->category->name }}</span>
+        @elseif ($product->brand)
+            <span class="shop-card-meta">{{ $product->brand->name }}</span>
         @endif
 
-        <div>
-            <span class="shop-price">₹{{ number_format($price, 2) }}</span>
-            @if ($mrp > $price)
-                <span class="shop-price-mrp">₹{{ number_format($mrp, 2) }}</span>
-            @endif
-        </div>
+        <a href="{{ $href }}" class="shop-card-name">{{ $product->name }}</a>
 
-        @if ($block)
-            <div class="shop-stock-out">{{ $block }}</div>
-        @elseif ($product->isLowStock($shop->id))
-            <div class="shop-stock-low">Only a few left</div>
+        @if ($product->isLowStock($shop->id) && ! $block)
+            <span class="shop-stock-low">Only a few left</span>
         @endif
 
-        <form action="{{ route('shop.cart.add', $shop) }}" method="POST" data-ajax data-toast-success="false">
-            @csrf
-            <input type="hidden" name="product_id" value="{{ $product->id }}">
-            <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="shop-btn shop-btn-block shop-btn-sm" @disabled($block !== null)>
-                @if ($block)
-                    {{ $block }}
-                @else
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.95-1.55L21 8H6M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>
-                    </svg>
-                    Add to cart
+        <div class="shop-card-foot">
+            <div class="shop-card-price">
+                <span class="shop-price">₹{{ number_format($price, 2) }}</span>
+                @if ($mrp > $price)
+                    <span class="shop-price-mrp">₹{{ number_format($mrp, 2) }}</span>
                 @endif
-            </button>
-        </form>
+            </div>
+
+            <form action="{{ route('shop.cart.add', $shop) }}" method="POST" data-ajax data-toast-success="false">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="shop-add" @disabled($block !== null) aria-label="Add {{ $product->name }} to cart">
+                    <x-shop-icon name="plus" :size="16" />
+                    <span>Add</span>
+                </button>
+            </form>
+        </div>
     </div>
-</div>
+</article>

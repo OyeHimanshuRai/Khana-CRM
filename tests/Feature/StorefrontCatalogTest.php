@@ -94,7 +94,7 @@ class StorefrontCatalogTest extends TestCase
         $this->get(route('shop.home', $this->shopA))->assertOk();
     }
 
-    public function test_storefront_header_has_six_categories_a_phone_link_and_no_search_bar(): void
+    public function test_storefront_header_has_six_categories_a_phone_link_and_a_dish_search(): void
     {
         for ($index = 1; $index <= 8; $index++) {
             Category::create([
@@ -114,7 +114,9 @@ class StorefrontCatalogTest extends TestCase
         $this->assertLessThanOrEqual(6, count($categoryLinks[0]));
         $response->assertSee('tel:+919876543210')
             ->assertSee('aria-label="Menu categories"', false)
-            ->assertDontSee('shop-search')
+            // The redesigned header searches the menu (the catalogue's own `q`), and says "dishes", not "products".
+            ->assertSee('placeholder="Search dishes"', false)
+            ->assertSee('name="q"', false)
             ->assertDontSee('Search products');
     }
 
