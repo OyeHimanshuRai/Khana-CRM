@@ -431,6 +431,7 @@ Route::get('t/manifest.json', TableManifestController::class)->name('table.manif
 */
 Route::get('app.webmanifest', \App\Http\Controllers\StaffManifestController::class)->name('staff.manifest');
 Route::get('offline', fn () => response()->view('offline'))->name('offline');
+Route::get('app-icon/{size}.png', \App\Http\Controllers\StaffIconController::class)->whereNumber('size')->name('staff.icon');
 
 Route::get('t/feedback', [TableFeedbackController::class, 'show'])->name('table.feedback');
 

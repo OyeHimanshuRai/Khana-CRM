@@ -41,7 +41,7 @@ class StaffManifestController extends Controller
                     $shortcuts[] = [
                         'name' => $label,
                         'url' => \App\Support\Realm::customerUrl(route($route, absolute: false)),
-                        'icons' => [['src' => asset('assets/img/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png']],
+                        'icons' => [['src' => route('staff.icon', 192), 'sizes' => '192x192', 'type' => 'image/png']],
                     ];
                 }
             }
@@ -58,11 +58,11 @@ class StaffManifestController extends Controller
             'orientation' => 'any',
             'theme_color' => '#f97316',
             'background_color' => '#ffffff',
+            // The restaurant's own logo, the one the sidebar shows (see StaffIconController).
             'icons' => [
-                ['src' => asset('assets/img/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => asset('assets/img/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-                // The artwork is full-bleed with its mark well inside the safe zone, so the same file masks cleanly.
-                ['src' => asset('assets/img/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+                ['src' => route('staff.icon', 192), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => route('staff.icon', 512), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => route('staff.icon', ['size' => 512, 'm' => 1]), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ],
             'shortcuts' => $shortcuts,
         ], 200, ['Content-Type' => 'application/manifest+json'])->setPublic()->setMaxAge(300);

@@ -181,4 +181,36 @@ class StaffAppTest extends TestCase
         // The guest menu's rule is unchanged: pages are never served from a cache.
         $this->assertStringContainsString('guest-assets-v1', $sw);
     }
+
+    public function test_the_app_icon_is_the_logo_the_sidebar_shows(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        // A wide wordmark, as the Site Logo usually is.
+        $image = imagecreatetruecolor(300, 100);
+        imagefill($image, 0, 0, imagecolorallocate($image, 249, 115, 22));
+        ob_start();
+        imagepng($image);
+        \Illuminate\Support\Facades\Storage::disk('public')->put('logos/site.png', (string) ob_get_clean());
+        \App\Models\Setting::put(['site_logo' => 'logos/site.png']);
+        \App\Models\Setting::flush();
+
+        $png = $this->get('/app-icon/512.png')->assertOk()->assertHeader('Content-Type', 'image/png')->getContent();
+        [$w, $h] = getimagesizefromstring($png);
+        $this->assertSame([512, 512], [$w, $h]);
+
+        // The centre carries the logo (orange), the corners are the white tile.
+        $icon = imagecreatefromstring($png);
+        $this->assertSame(0xFFFFFF, imagecolorat($icon, 2, 2) & 0xFFFFFF);
+        $this->assertSame(0xF97316, imagecolorat($icon, 256, 256) & 0xFFFFFF);
+
+        // The manifest points at it, and only sizes that exist are served.
+        $this->get('/app.webmanifest')->assertJsonPath('icons.0.src', route('staff.icon', 192));
+        $this->get('/app-icon/100.png')->assertNotFound();
+    }
+
+    public function test_with_no_logo_the_static_icon_is_sent(): void
+    {
+        $this->get('/app-icon/192.png')->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
 }

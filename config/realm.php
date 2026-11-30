@@ -16,7 +16,7 @@
 
 return [
     'public_segments' => [
-        '', 'api', 'app.webmanifest', 'billing', 'broadcasting', 'clear-all', 'contact-support', 'demo', 'demo-request',
+        '', 'api', 'app-icon', 'app.webmanifest', 'billing', 'broadcasting', 'clear-all', 'contact-support', 'demo', 'demo-request',
         'email', 'faq', 'features', 'forgot-password', 'geo', 'how-it-works', 'impersonate',
         'login', 'offline', 'p', 'payments', 'pricing', 'register', 'reset-password', 'robots.txt', 'sanctum',
         'shop', 'sitemap.xml', 'storage', 't', 'up',

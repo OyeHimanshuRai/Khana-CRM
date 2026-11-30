@@ -132,8 +132,8 @@ self.addEventListener('push', (event) => {
 
             return self.registration.showNotification(title, {
                 body: data.body || '',
-                icon: '/assets/img/icon-192.png',
-                badge: '/assets/img/icon-192.png',
+                icon: '/app-icon/192.png',
+                badge: '/app-icon/192.png',
                 tag: data.url || title,
                 renotify: true,
                 data: { url: data.url || '/app' },

@@ -11,7 +11,7 @@
     <meta name="color-scheme" content="light dark">
     {{-- The staff app: installable from the browser's menu, opens on the person's own screen (see StaffManifestController). --}}
     <link rel="manifest" href="{{ route('staff.manifest') }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ route('staff.icon', 180) }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ \Illuminate\Support\Str::limit(\App\Models\Setting::get('company_name', config('app.name')), 12, '') }}">
