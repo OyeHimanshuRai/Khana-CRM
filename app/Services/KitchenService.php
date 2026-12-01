@@ -510,6 +510,13 @@ class KitchenService
 
         // Back through advance(), so the order's timestamps and its log entry
         // are written in exactly one place however the status came to move.
-        return $this->orders->advance($order, $to);
+        $moved = $this->orders->advance($order, $to);
+
+        // The floor hears once, when the ticket reaches the pass (the alert's own key stops a repeat).
+        if ($to === Order::READY) {
+            app(EventNotifier::class)->orderReady($moved);
+        }
+
+        return $moved;
     }
 }

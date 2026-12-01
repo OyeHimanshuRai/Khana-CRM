@@ -277,6 +277,104 @@
         tick();
     }
 
+    /* ------------------------------------------------- connection and wake lock */
+
+    /*
+     | A wall screen that quietly stops updating is the worst failure it can have: the cook trusts a board that
+     | is twenty minutes old. So a lost connection is said out loud, in the toolbar, with the time of the last
+     | board that was true - and it clears itself the moment a fetch gets through.
+     */
+    var failures = 0;
+    var lastGood = Date.now();
+    var badge = null;
+
+    function clock(ms) {
+        var d = new Date(ms);
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+
+    function paintConnection() {
+        if (!root) { return; }
+
+        var offline = failures >= 2 || window.navigator.onLine === false;
+
+        if (!offline) {
+            if (badge) { badge.remove(); badge = null; }
+            root.classList.remove('is-offline');
+            return;
+        }
+
+        if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'kds-connection';
+            badge.setAttribute('role', 'status');
+            root.insertBefore(badge, root.firstChild);
+        }
+
+        badge.textContent = 'Connection lost - this board is as of ' + clock(lastGood) + '. Trying again...';
+        root.classList.add('is-offline');
+    }
+
+    function connected() {
+        failures = 0;
+        lastGood = Date.now();
+        paintConnection();
+    }
+
+    function disconnected(event) {
+        failures += 1;
+        paintConnection();
+
+        // The badge is the message; no toast every seven seconds on top of it.
+        if (event) { event.preventDefault(); }
+    }
+
+    /*
+     | Keep the screen awake while the board is on show. Needs a visible page and is dropped by the browser
+     | whenever the page is hidden, so it is asked for again on coming back. A browser without it simply
+     | sleeps as it always did.
+     */
+    var wake = null;
+
+    function keepAwake() {
+        if (!('wakeLock' in window.navigator) || document.hidden || wake) { return; }
+
+        window.navigator.wakeLock.request('screen').then(function (lock) {
+            wake = lock;
+            lock.addEventListener('release', function () { wake = null; });
+        }).catch(function () { /* low battery, or not allowed: not worth a message */ });
+    }
+
+    /*
+     | A bump pressed on a bad connection is not lost. When the request never got an answer (status 0) the
+     | same form is sent again a few seconds later - app.js keeps the form's Idempotency-Key until an answer
+     | arrives, and the bump routes honour it, so if the first one did land the retry gets that answer back
+     | and nothing moves twice.
+     */
+    var RETRIES = 3;
+
+    function retryBump(event) {
+        var form = event.target;
+
+        if (!form || !form.matches || !form.matches('form[data-ajax]') || !root || !root.contains(form)) { return; }
+        if (!event.detail || event.detail.status !== 0) { return; }
+
+        var tries = parseInt(form.dataset.kdsTries || '0', 10);
+
+        if (tries >= RETRIES) {
+            delete form.dataset.kdsTries;
+            return;
+        }
+
+        form.dataset.kdsTries = String(tries + 1);
+
+        window.setTimeout(function () {
+            if (!document.body.contains(form)) { return; }
+
+            if (typeof form.requestSubmit === 'function') { form.requestSubmit(); } else { form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+        }, 3000 * (tries + 1));
+    }
+
     /* ---------------------------------------------------------------- boot */
 
     function init() {
@@ -294,7 +392,16 @@
         ticker = window.setInterval(tick, 1000);
         tick();
 
-        root.addEventListener('ajaxlist:loaded', afterLoad);
+        root.addEventListener('ajaxlist:loaded', function (event) { connected(); afterLoad(event); });
+        root.addEventListener('ajaxlist:failed', disconnected);
+        window.addEventListener('online', function () { poll(); });
+        window.addEventListener('offline', paintConnection);
+        document.addEventListener('ajax:error', retryBump);
+        document.addEventListener('ajax:success', function (event) {
+            if (event.target && event.target.dataset) { delete event.target.dataset.kdsTries; }
+        });
+
+        keepAwake();
 
         /*
          | A screen nobody is looking at does not need refreshing, and a tab
@@ -305,6 +412,7 @@
          */
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) { return; }
+            keepAwake();
             poll();
             tick();
         });

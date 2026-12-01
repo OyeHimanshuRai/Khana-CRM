@@ -837,7 +837,9 @@ Route::prefix('superadmin')->name('admin.')->group(function () {
         | Bumping. PUT rather than POST: moving a ticket to Ready twice leaves
         | it Ready, and a cook on a hot line double-taps.
         */
-        Route::middleware('permission:kitchen.tickets.advance')->group(function () {
+        // `idempotent`: a bump whose answer was lost on a weak wifi is sent again by the screen with the same
+        // key (public/assets/js/kds.js) and gets the first answer, so a line is never moved two rungs.
+        Route::middleware(['permission:kitchen.tickets.advance', 'idempotent'])->group(function () {
             Route::put('kitchen/tickets/{order}/bump', [KitchenController::class, 'bumpTicket'])
                 ->whereNumber('order')
                 ->name('kitchen.bump');

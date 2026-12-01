@@ -88,6 +88,42 @@ class EventNotifier
         });
     }
 
+    /**
+     * The kitchen has finished a table's ticket: tell the floor, so the food is not left on the pass.
+     *
+     * Only for a seated table - a takeaway or online order has nobody to carry it to. Gated on the right to work
+     * the floor (a captain, a manager, the owner), not on seeing orders, so the cashier's phone stays quiet.
+     */
+    public function orderReady(Order $order): void
+    {
+        $this->safely('order_ready', function () use ($order) {
+            if ($order->table_session_id === null) {
+                return;
+            }
+
+            $shop = Shop::query()->withoutGlobalScopes()->find($order->shop_id);
+
+            if ($shop === null) {
+                return;
+            }
+
+            $order->loadMissing('tableSession.table');
+            $table = $order->tableSession?->table;
+
+            $this->alerts->raise(
+                $shop,
+                Alert::ORDER_READY,
+                'Ready to serve · '.($table !== null ? 'Table '.$table->name : $order->order_number),
+                'order_ready:'.$order->id,
+                "Order {$order->order_number} is ready on the pass.",
+                route('admin.kitchen.index', [], false),
+                $order,
+                can: 'dining.tables.adjust',
+                expiresAt: now()->addHours(6),
+            );
+        });
+    }
+
     /** A guest told us how it was. A poor rating is worth a louder alert. */
     public function feedbackReceived(Feedback $feedback): void
     {

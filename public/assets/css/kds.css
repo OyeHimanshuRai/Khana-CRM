@@ -485,3 +485,19 @@ body.kds-kiosk .app-main { margin-left: 0; padding-top: 0; }
 body.kds-kiosk .app-content { max-width: none; padding: 14px 18px 24px; }
 body.kds-kiosk .page-header { margin-bottom: 12px; }
 body.kds-kiosk .page-header .crumbs, body.kds-kiosk .breadcrumbs { display: none; }
+
+/* The board cannot reach the server: said plainly, because an old board looks exactly like a quiet kitchen. */
+.kds-connection {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 10px 14px;
+    background: #7f1d1d;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 8px 8px 0 0;
+}
+
+.kds.is-offline .kds-board,
+.kds.is-offline [data-kds-board] { opacity: .72; }

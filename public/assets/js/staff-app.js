@@ -97,6 +97,43 @@
 
     /* ----------------------------------------------------------- the bar */
     var bar = null;
+    var updateBar = null;
+
+    /*
+     | A new version of the app arrives silently (the worker takes over by itself), but the page in front of a
+     | cook is still the old one until it is reloaded - possibly for days on a tablet that never closes. So when a
+     | newer worker takes over a page that was already open, say so and offer the reload. Never on first install,
+     | and never reloads by itself: a ticket half-typed is not ours to throw away.
+     */
+    function watchForUpdates() {
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+            // First visit: the worker taking control is not an update.
+            return;
+        }
+
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (updateBar) { return; }
+
+            hide();
+            updateBar = document.createElement('div');
+            updateBar.className = 'staff-app-bar staff-app-update';
+            updateBar.setAttribute('role', 'status');
+            updateBar.innerHTML =
+                '<span class="staff-app-text"><strong>A new version is ready</strong><span>Reload to use it.</span></span>' +
+                '<span class="staff-app-actions"><button type="button" class="btn btn-sm" data-staff-update="later">Later</button>' +
+                '<button type="button" class="btn btn-sm btn-primary" data-staff-update="now">Reload</button></span>';
+            document.body.appendChild(updateBar);
+
+            updateBar.addEventListener('click', function (e) {
+                var button = e.target.closest('[data-staff-update]');
+                if (!button) { return; }
+
+                if (button.getAttribute('data-staff-update') === 'now') { window.location.reload(); return; }
+
+                updateBar.remove();
+            });
+        });
+    }
 
     function show(html, onClick) {
         if (bar) { bar.remove(); }
@@ -177,7 +214,12 @@
     window.addEventListener('appinstalled', function () { deferred = null; hide(); window.setTimeout(offerNotifications, 1500); });
 
     function start() {
+        watchForUpdates();
+
         register().then(function (reg) {
+            // A tablet left on for weeks never "visits" again, so look for a new version now and then.
+            if (reg && reg.update) { window.setInterval(function () { reg.update().catch(function () {}); }, 6 * 60 * 60 * 1000); }
+
             if (!reg) { return; }
 
             if (pushSupported() && Notification.permission === 'granted') {

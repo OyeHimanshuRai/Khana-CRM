@@ -51,6 +51,9 @@ class Alert extends Model
     /** A guest's ticket - QR, storefront or API. */
     public const ORDER_PLACED = 'order_placed';
 
+    /** The kitchen finished a table's ticket: the floor's cue to carry it out. */
+    public const ORDER_READY = 'order_ready';
+
     public const FEEDBACK = 'feedback';
 
     // A guest booked a table online.
@@ -89,6 +92,7 @@ class Alert extends Model
         self::TABLE_STUCK => ['label' => 'Table still open', 'icon' => 'users'],
         self::SECURITY => ['label' => 'Security', 'icon' => 'shield'],
         self::ORDER_PLACED => ['label' => 'New order', 'icon' => 'cart'],
+        self::ORDER_READY => ['label' => 'Order ready to serve', 'icon' => 'bell'],
         self::FEEDBACK => ['label' => 'Guest feedback', 'icon' => 'star'],
         self::RESERVATION => ['label' => 'Table booking', 'icon' => 'calendar'],
         self::SIGNUP => ['label' => 'New sign-up', 'icon' => 'user-plus'],

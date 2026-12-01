@@ -988,4 +988,75 @@ class KitchenTest extends TestCase
             ->get('/superadmin/reports/kitchen?preset=this_month')
             ->assertForbidden();
     }
+
+    /* ------------------------------------------------- the floor hears "ready" */
+
+    public function test_the_floor_is_told_once_when_a_table_ticket_is_ready(): void
+    {
+        $this->station('Main Kitchen', 'MK', ['is_default' => true]);
+        $order = $this->ticket([$this->dish()]);
+
+        $kitchen = app(KitchenService::class);
+        $kitchen->bumpTicket($order, null, Order::CONFIRMED);
+
+        $this->assertSame(0, \App\Models\Alert::allShops()->where('type', \App\Models\Alert::ORDER_READY)->count());
+
+        $kitchen->bumpTicket($order->fresh(), null, Order::READY);
+
+        // The kitchen's own roll-up running again (a recall and a re-bump) must not raise a second alert.
+        $kitchen->rollUp($order->fresh());
+
+        $alert = \App\Models\Alert::allShops()->where('type', \App\Models\Alert::ORDER_READY)->sole();
+
+        $this->assertSame('dining.tables.adjust', $alert->can);
+        $this->assertStringContainsString('Ready to serve', $alert->title);
+        $this->assertStringContainsString('Table', $alert->title);
+    }
+
+    public function test_the_ready_alert_reaches_a_captain_and_not_a_cook(): void
+    {
+        $this->station('Main Kitchen', 'MK', ['is_default' => true]);
+        $order = $this->ticket([$this->dish()]);
+        app(KitchenService::class)->bumpTicket($order, null, Order::READY);
+
+        $alert = \App\Models\Alert::allShops()->where('type', \App\Models\Alert::ORDER_READY)->sole();
+
+        $captain = $this->cook(['dining.tables.adjust']);
+        $this->assertTrue($alert->isVisibleTo($captain));
+
+        $plain = User::create([
+            'tenant_id' => $this->shop()->tenant_id, 'name' => 'Cashier', 'email' => 'cashier-ready@example.test',
+            'password' => 'cashier-password-1', 'is_admin' => true,
+        ]);
+        $plain->givePermissionTo(['dashboard.overview.view', 'sales.orders.view']);
+        $this->assertFalse($alert->isVisibleTo($plain->fresh()));
+    }
+
+    public function test_a_resent_bump_with_the_same_key_moves_the_line_once(): void
+    {
+        $this->station('Main Kitchen', 'MK', ['is_default' => true]);
+        $order = $this->ticket([$this->dish()]);
+        $line = $order->items()->firstOrFail();
+        $cook = $this->cook();
+
+        $key = 'retry-key-0123456789abcdef';
+        $first = $this->actingAs($cook)->putJson(route('admin.kitchen.bump-line', $line->id), [], ['Idempotency-Key' => $key])->assertOk();
+        $after = $line->fresh()->kitchen_status;
+
+        // The answer was lost on the way back; the screen sends the very same request again.
+        $second = $this->actingAs($cook)->putJson(route('admin.kitchen.bump-line', $line->id), [], ['Idempotency-Key' => $key])->assertOk();
+
+        $this->assertSame($after, $line->fresh()->kitchen_status, 'The retry moved the line a second rung.');
+        $this->assertSame($first->json('message'), $second->json('message'));
+    }
+
+    public function test_the_wall_screen_says_when_it_has_lost_the_connection(): void
+    {
+        $js = file_get_contents(public_path('assets/js/kds.js'));
+
+        $this->assertStringContainsString('ajaxlist:failed', $js);
+        $this->assertStringContainsString('Connection lost', $js);
+        $this->assertStringContainsString('wakeLock', $js);
+        $this->assertStringContainsString('Idempotency-Key', file_get_contents(public_path('assets/js/app.js')));
+    }
 }

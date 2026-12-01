@@ -230,7 +230,14 @@
             content.classList.remove('is-loading');
             content.removeAttribute('aria-busy');
 
-            if (window.Toast) {
+            // A screen that polls (the kitchen board) says "connection lost" instead of a toast every few seconds.
+            var quiet = !list.dispatchEvent(new CustomEvent('ajaxlist:failed', {
+                bubbles: true,
+                cancelable: true,
+                detail: { url: url }
+            }));
+
+            if (!quiet && window.Toast) {
                 window.Toast.error('Could not load the list. Please try again.');
             }
         });

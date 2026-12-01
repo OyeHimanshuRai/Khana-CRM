@@ -76,6 +76,7 @@ class NotificationPreferenceController extends Controller
         $gates = [
             NotificationPreferences::KITCHEN_TICKET => 'kitchen.tickets.view',
             \App\Models\Alert::ORDER_PLACED => 'sales.orders.view',
+            \App\Models\Alert::ORDER_READY => 'dining.tables.adjust',
             \App\Models\Alert::FEEDBACK => 'crm.feedback.view',
             \App\Models\Alert::SIGNUP => 'settings.tenants.create',
             \App\Models\Alert::SUBSCRIPTION_PAID => 'settings.subscriptions.edit',
