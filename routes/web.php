@@ -217,7 +217,23 @@ use Illuminate\Support\Facades\Artisan;
 | Was public, which let any visitor wipe the cache on demand. Now it needs a
 | signed-in Super Admin, and failures are logged rather than echoed back.
 */
+// Opening the address only shows a button. Anything that changes the server is a POST, so a link in an
+// e-mail or an image on another site cannot clear the caches for a Super Admin who merely visited it.
 Route::get('/clear-all', function () {
+    abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
+    return response(
+        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        .'<title>Clear caches</title>'
+        .'<body style="font-family:system-ui,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px">'
+        .'<h1 style="font-size:22px">Clear caches?</h1>'
+        .'<p>Clears the config, route, view, event and application caches and re-links storage. The site keeps running; the next request after this rebuilds them.</p>'
+        .'<form method="POST" action="'.e(route('maintenance.clear-all.run')).'">'.csrf_field()
+        .'<button type="submit" style="font:inherit;padding:10px 20px;border:0;border-radius:6px;background:#c2410c;color:#fff;cursor:pointer">Clear now</button></form>'
+    );
+})->middleware(['auth', 'throttle:6,1'])->name('maintenance.clear-all');
+
+Route::post('/clear-all', function () {
     abort_unless(auth()->user()?->isSuperAdmin(), 403);
 
     try {
@@ -231,7 +247,7 @@ Route::get('/clear-all', function () {
 
         return response()->json(['status' => false, 'message' => 'Cache clear failed. Check the application log.'], 500);
     }
-})->middleware(['auth', 'throttle:6,1'])->name('maintenance.clear-all');
+})->middleware(['auth', 'throttle:6,1'])->name('maintenance.clear-all.run');
 /*
 | The link in a sign-up's welcome email. Signed and short-lived instead of
 | behind a sign-in, so it works from the inbox on whatever device opened it.

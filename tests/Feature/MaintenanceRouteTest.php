@@ -48,8 +48,27 @@ class MaintenanceRouteTest extends TestCase
         Artisan::shouldReceive('call')->times(7)->andReturn(0);
 
         $this->actingAs($this->user(true))
-            ->get('/clear-all')
+            ->post('/clear-all')
             ->assertOk()
             ->assertJson(['status' => true]);
+    }
+
+    public function test_opening_the_address_only_shows_a_button_and_clears_nothing(): void
+    {
+        // A GET that changed the server could be fired by any link a Super Admin happens to open.
+        Artisan::shouldReceive('call')->never();
+
+        $this->actingAs($this->user(true))
+            ->get('/clear-all')
+            ->assertOk()
+            ->assertSee('Clear now');
+    }
+
+    public function test_the_clearing_itself_is_closed_to_guests_and_regular_admins(): void
+    {
+        Artisan::shouldReceive('call')->never();
+
+        $this->post('/clear-all')->assertRedirect();
+        $this->actingAs($this->user(false))->post('/clear-all')->assertForbidden();
     }
 }

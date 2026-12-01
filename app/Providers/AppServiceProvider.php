@@ -242,6 +242,16 @@ class AppServiceProvider extends ServiceProvider
             });
         }
 
+        /*
+         | The storefront's cart, open to anybody with no sign-in. Every add by a stranger writes a row, so a
+         | script could fill the table in minutes. Generous for a person (60 changes a minute), tight for a loop,
+         | and capped again per address so a script that opens fresh sessions does not escape the first limit.
+         */
+        RateLimiter::for('shop-cart', fn (Request $request) => [
+            Limit::perMinute(60)->by('shop-cart:'.($request->hasSession() ? $request->session()->getId() : 'ip:'.$request->ip())),
+            Limit::perMinute(300)->by('shop-cart:address:'.$request->ip()),
+        ]);
+
         RateLimiter::for('guest-scan', fn (Request $request) => [
             Limit::perMinute(30)->by('guest-scan:'.$request->route('token')),
             Limit::perMinute(600)->by('guest-scan:address:'.$request->ip()),

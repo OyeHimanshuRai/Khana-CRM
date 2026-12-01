@@ -136,4 +136,23 @@ class StorefrontCartTest extends TestCase
             'product_id' => $product->id,
         ]);
     }
+
+    public function test_a_loop_hammering_the_cart_is_slowed_down(): void
+    {
+        $product = $this->product();
+        $last = 0;
+
+        // A script that never keeps a cookie gets a fresh session every time, so the per-session limit
+        // cannot see it: the per-address ceiling (300 a minute) is what stops it.
+        for ($i = 1; $i <= 320; $i++) {
+            $last = $this->postJson(route('shop.cart.add', $this->shop), ['product_id' => $product->id, 'quantity' => 1])->status();
+
+            if ($last === 429) {
+                break;
+            }
+        }
+
+        $this->assertSame(429, $last, 'The cart accepted 320 changes in one minute from one address.');
+        $this->assertLessThanOrEqual(301, $i, 'The limit let more than the ceiling through.');
+    }
 }

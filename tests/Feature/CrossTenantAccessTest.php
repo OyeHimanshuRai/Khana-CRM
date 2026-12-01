@@ -347,4 +347,76 @@ class CrossTenantAccessTest extends TestCase
             $this->as($this->ownerB)->get($path)->assertOk();
         }
     }
+
+    /* ------------------------------------------ the kitchen, across companies */
+
+    /** A ticket in company A's kitchen, with one line on it. */
+    private function ticketInCompanyA(): \App\Models\OrderItem
+    {
+        $this->resetState();
+
+        $floor = \App\Models\Floor::query()->withoutGlobalScopes()->firstOrCreate(
+            ['shop_id' => $this->shopA->id, 'code' => 'GF'],
+            ['name' => 'Ground Floor', 'is_active' => true],
+        );
+        $table = new \App\Models\RestaurantTable([
+            'shop_id' => $this->shopA->id, 'floor_id' => $floor->id, 'name' => '1', 'code' => 'GF-01',
+            'capacity' => 4, 'status' => \App\Models\RestaurantTable::AVAILABLE, 'is_active' => true,
+        ]);
+        $table->save();
+        app(\App\Services\TableQrService::class)->issue($table);
+        $table = $table->fresh(['activeQr']);
+
+        $this->get('/t/'.$table->activeQr->token)->assertRedirect(route('table.show'));
+        $session = \App\Models\TableSession::allShops()->live()->where('restaurant_table_id', $table->id)->firstOrFail();
+
+        $dish = new \App\Models\Product([
+            'name' => 'Paneer Tikka', 'slug' => \App\Models\Product::uniqueSlug('Paneer Tikka'), 'sku' => \App\Models\Product::generateSku('Paneer Tikka'),
+            'selling_price' => 340, 'is_active' => true, 'is_made_to_order' => true, 'is_published' => true,
+        ]);
+        $dish->tenant_id = $this->shopA->tenant_id;
+        $dish->save();
+
+        app(\App\Services\TableCartService::class)->add($session, $dish, null, 1);
+        $order = app(\App\Services\TableOrderService::class)->place($session);
+
+        $this->post('/logout');
+        $this->resetState();
+
+        return \App\Models\OrderItem::query()->where('order_id', $order->id)->firstOrFail();
+    }
+
+    public function test_another_companys_cook_cannot_move_a_kitchen_line(): void
+    {
+        $line = $this->ticketInCompanyA();
+        $before = $line->fresh()->kitchen_status;
+
+        $this->ownerB->givePermissionTo(['kitchen.tickets.view', 'kitchen.tickets.advance']);
+
+        // Over HTTP: the line is not one company B can reach.
+        $this->as($this->ownerB)
+            ->putJson(route('admin.kitchen.bump-line', $line->id), ['to' => \App\Models\Order::READY])
+            ->assertNotFound();
+
+        $this->assertSame($before, \App\Models\OrderItem::query()->findOrFail($line->id)->kitchen_status);
+    }
+
+    public function test_the_kitchen_service_itself_refuses_another_companys_line(): void
+    {
+        $line = $this->ticketInCompanyA();
+        $before = $line->fresh()->kitchen_status;
+
+        // Not through a route: straight at the service, the way a future caller might.
+        $this->as($this->ownerB);
+
+        try {
+            app(\App\Services\KitchenService::class)->bumpLine(\App\Models\OrderItem::query()->findOrFail($line->id));
+            $this->fail("Company B moved company A's kitchen line.");
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+            // refused
+        }
+
+        $this->resetState();
+        $this->assertSame($before, \App\Models\OrderItem::query()->findOrFail($line->id)->kitchen_status);
+    }
 }

@@ -173,10 +173,21 @@ class KitchenService
     public function bumpLine(OrderItem $item, ?string $to = null): OrderItem
     {
         $line = DB::transaction(function () use ($item, $to) {
+            /*
+             | order_items has no company or branch column, so the lock alone would happily take a line
+             | from anybody's kitchen. whereHas('order') runs the Order query through its branch scope:
+             | a line whose ticket the signed-in person cannot reach is not found at all. The route
+             | already binds lines this way (OrderItem::resolveRouteBindingQuery); this makes the
+             | service safe for any other caller too.
+             */
             /** @var OrderItem|null $line */
-            $line = OrderItem::query()->whereKey($item->id)->lockForUpdate()->first();
+            $line = OrderItem::query()->whereHas('order')->whereKey($item->id)->lockForUpdate()->first();
 
-            if ($line === null || ! $line->isKitchenLine()) {
+            if ($line === null) {
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(OrderItem::class, [$item->id]);
+            }
+
+            if (! $line->isKitchenLine()) {
                 throw new RuntimeException('That line is not on a kitchen ticket.');
             }
 

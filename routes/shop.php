@@ -47,9 +47,9 @@ Route::prefix('shop/{shop:slug}')
         Route::get('book/slots', [BookingController::class, 'slots'])->middleware('throttle:60,1')->name('book.slots');
 
         Route::get('cart', [CartController::class, 'index'])->name('cart');
-        Route::post('cart/add', [CartController::class, 'add'])->name('cart.add');
-        Route::patch('cart/{product}', [CartController::class, 'update'])->name('cart.update');
-        Route::delete('cart/{product}', [CartController::class, 'remove'])->name('cart.remove');
+        Route::post('cart/add', [CartController::class, 'add'])->middleware('throttle:shop-cart')->name('cart.add');
+        Route::patch('cart/{product}', [CartController::class, 'update'])->middleware('throttle:shop-cart')->name('cart.update');
+        Route::delete('cart/{product}', [CartController::class, 'remove'])->middleware('throttle:shop-cart')->name('cart.remove');
 
         Route::middleware('guest:customer')->group(function () {
             Route::get('login', [LoginController::class, 'create'])->name('login');
