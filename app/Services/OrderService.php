@@ -349,9 +349,12 @@ class OrderService
      * collected, whether that is cash on delivery or a manually verified
      * online payment. This is where the real Invoice is raised.
      *
+     * `$staff` is null when the guest paid online and the provider confirmed it: nobody at the shop
+     * handled the money, and the order says so rather than naming whoever happened to be signed in.
+     *
      * @param  array{amount: float, method: string, transaction_ref?: string|null}  $payment
      */
-    public function markPaid(Order $order, User $staff, array $payment): Order
+    public function markPaid(Order $order, ?User $staff, array $payment): Order
     {
         if ($order->isCancelled()) {
             throw new RuntimeException('A cancelled order cannot be marked paid.');
@@ -407,7 +410,7 @@ class OrderService
             $order->forceFill([
                 'invoice_id' => $invoice->id,
                 'payment_status' => Order::PAYMENT_PAID,
-                'paid_by' => $staff->id,
+                'paid_by' => $staff?->id,
                 'paid_at' => now(),
                 'status' => $order->status === Order::PENDING ? Order::CONFIRMED : $order->status,
             ])->save();

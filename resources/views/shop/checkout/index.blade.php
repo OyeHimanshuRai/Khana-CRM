@@ -75,7 +75,7 @@
                     </label>
                     <label class="shop-check">
                         <input type="radio" name="payment_method" value="online">
-                        <span>Pay online (shop will confirm your payment)</span>
+                        <span>{{ $onlineLive ? 'Pay online now (UPI, cards, netbanking)' : 'Pay online (shop will confirm your payment)' }}</span>
                     </label>
 
                     <div class="shop-field" style="margin-top:16px;">

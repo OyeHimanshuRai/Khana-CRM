@@ -11,6 +11,7 @@ use App\Http\Controllers\Shop\CatalogController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\OrderPaymentController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,12 @@ Route::prefix('shop/{shop:slug}')
 
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('orders/{order}/status', [OrderController::class, 'status'])->whereNumber('order')->middleware('throttle:60,1')->name('orders.status');
+
+            // Paying for an order online: open the provider's window, then confirm or report a failure.
+            Route::post('orders/{order}/pay', [OrderPaymentController::class, 'open'])->whereNumber('order')->middleware('throttle:10,10')->name('orders.pay');
+            Route::post('orders/{order}/pay/confirm', [OrderPaymentController::class, 'confirm'])->whereNumber('order')->name('orders.pay.confirm');
+            Route::post('orders/{order}/pay/failed', [OrderPaymentController::class, 'failed'])->whereNumber('order')->name('orders.pay.failed');
 
             Route::post('book', [BookingController::class, 'store'])->middleware('throttle:10,10')->name('book.store');
             Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');

@@ -9,7 +9,7 @@
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
         <h1 class="shop-h1" style="margin:0;">Order {{ $order->order_number }}</h1>
-        <span class="shop-badge shop-badge-muted">{{ $order->statusLabel() }}</span>
+        <span class="shop-badge shop-badge-muted" data-order-status>{{ $order->statusLabel() }}</span>
     </div>
 
     <div class="shop-layout" style="--shop-side:320px;">
@@ -44,6 +44,86 @@
             @if ($order->invoice_id)
                 <div class="shop-badge shop-badge-success" style="margin-top:14px;">Invoiced</div>
             @endif
+
+            @if ($canPay)
+                <p data-order-pay-message role="status" hidden style="margin:14px 0 0;color:var(--shop-muted);"></p>
+                <button type="button" class="shop-btn" style="width:100%;margin-top:14px;" data-order-pay
+                        data-url="{{ route('shop.orders.pay', [$shop, $order->id]) }}"
+                        data-shop-name="{{ $shop->name }}"
+                        data-name="{{ $order->ship_recipient_name }}" data-mobile="{{ $order->ship_mobile }}"
+                        data-auto="{{ request()->boolean('pay') ? '1' : '0' }}">
+                    Pay ₹{{ number_format((float) $order->grand_total, 2) }} now
+                </button>
+            @endif
         </div>
     </div>
 @endsection
+
+@if ($canPay)
+    @push('scripts')
+        @if (filled($checkoutScript))
+            <script src="{{ $checkoutScript }}"></script>
+        @endif
+        <script src="{{ asset('assets/js/shop-booking.js') }}?v={{ filemtime(public_path('assets/js/shop-booking.js')) }}"></script>
+        <script>
+            (function () {
+                var button = document.querySelector('[data-order-pay]');
+                var box = document.querySelector('[data-order-pay-message]');
+                if (!button) return;
+
+                function say(text) { box.hidden = !text; box.textContent = text || ''; }
+
+                function start() {
+                    button.disabled = true;
+                    say('Opening secure payment…');
+                    window.ShopBooking.call('POST', button.dataset.url).then(function (result) {
+                        if (!result.success) { say(result.message); button.disabled = false; return; }
+                        window.ShopBooking.pay(result.data, {
+                            shopName: button.dataset.shopName,
+                            prefill: { name: button.dataset.name, contact: button.dataset.mobile },
+                            description: 'Order {{ $order->order_number }}',
+                            confirming: 'Payment received. Confirming your order…',
+                            dismissed: 'Payment not completed. Your order is saved - you can pay from this page.',
+                            retry: ' You can try again from this page.',
+                            say: say,
+                            onDone: function () { button.disabled = false; }
+                        });
+                    });
+                }
+
+                button.addEventListener('click', start);
+                if (button.dataset.auto === '1') start();
+            })();
+        </script>
+    @endpush
+@endif
+
+@unless (in_array($order->status, [\App\Models\Order::DELIVERED, \App\Models\Order::CANCELLED], true))
+    @push('scripts')
+        <script>
+            /* Follow the order: when the shop moves it on (or a payment lands) the page refreshes itself. */
+            (function () {
+                var url = @json(route('shop.orders.status', [$shop, $order->id]));
+                var seen = @json($order->status.'|'.$order->payment_status);
+                var badge = document.querySelector('[data-order-status]');
+                var timer = null;
+
+                function check() {
+                    if (document.hidden) return;
+                    fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (s) {
+                            if (!s) return;
+                            if (badge) badge.textContent = s.label;
+                            if (s.status + '|' + s.payment_status !== seen) { window.location.reload(); return; }
+                            if (s.finished) window.clearInterval(timer);
+                        })
+                        .catch(function () { /* offline: try again on the next tick */ });
+                }
+
+                timer = window.setInterval(check, 15000);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+            })();
+        </script>
+    @endpush
+@endunless

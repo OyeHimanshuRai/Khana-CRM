@@ -47,7 +47,7 @@
             amount: c.amount,
             currency: c.currency,
             name: opts.shopName,
-            description: 'Table booking advance',
+            description: opts.description || 'Table booking advance',
             prefill: opts.prefill || {},
             config: {
                 display: {
@@ -61,7 +61,7 @@
             },
             handler: function (response) {
                 settled = true;
-                say('Payment received. Confirming your booking…', 'wait');
+                say(opts.confirming || 'Payment received. Confirming your booking…', 'wait');
                 call('POST', data.confirm_url, {
                     reference: data.reference,
                     razorpay_order_id: response.razorpay_order_id,
@@ -84,7 +84,7 @@
             modal: {
                 ondismiss: function () {
                     if (settled) return;
-                    say('Payment not completed. Your table is held for a few minutes — you can pay from your booking.', 'wait');
+                    say(opts.dismissed || 'Payment not completed. Your table is held for a few minutes — you can pay from your booking.', 'wait');
                     if (opts.onDone) opts.onDone(false);
                 }
             }
@@ -94,7 +94,7 @@
             settled = true;
             var reason = response && response.error ? response.error.description : '';
             call('POST', data.failed_url, { reference: data.reference, reason: reason }).then(function () {
-                say((reason || 'The payment did not go through.') + ' You can try again while the table is held.', 'bad');
+                say((reason || 'The payment did not go through.') + (opts.retry || ' You can try again while the table is held.'), 'bad');
                 if (opts.onDone) opts.onDone(false);
             });
         });

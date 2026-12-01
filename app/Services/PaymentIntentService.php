@@ -266,6 +266,24 @@ class PaymentIntentService
             return;
         }
 
+        // A storefront order paid online is invoiced exactly as if the shop had marked it paid, minus the staff name.
+        if ($payable instanceof \App\Models\Order) {
+            try {
+                if (! $payable->hasInvoice() && ! $payable->isCancelled()) {
+                    app(OrderService::class)->markPaid($payable, null, [
+                        'amount' => (float) $intent->amount,
+                        'method' => Payment::UPI,
+                        'transaction_ref' => $intent->provider_payment_id,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // The money is taken and the intent says so; the shop sees a paid payment on an order it can invoice by hand.
+                report($e);
+            }
+
+            return;
+        }
+
         if (! $payable instanceof TableSession) {
             return;
         }

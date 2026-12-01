@@ -32,7 +32,11 @@ class CheckoutController extends Controller
 
         $addresses = $customer->addresses()->where('shop_id', $shop->id)->get();
 
-        return view('shop.checkout.index', compact('cart', 'addresses'));
+        return view('shop.checkout.index', [
+            'cart' => $cart,
+            'addresses' => $addresses,
+            'onlineLive' => app(\App\Services\Payments\GatewayManager::class)->isLive(),
+        ]);
     }
 
     public function applyCoupon(Request $request, Shop $shop): JsonResponse
@@ -101,7 +105,10 @@ class CheckoutController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('shop.orders.show', ['shop' => $shop, 'order' => $order->id])
-            ->with('status', 'Order placed.');
+        $payNow = $data['payment_method'] === 'online' && app(\App\Services\Payments\GatewayManager::class)->isLive();
+
+        // Paying online: straight to the order page, which opens the payment window by itself.
+        return redirect()->route('shop.orders.show', ['shop' => $shop, 'order' => $order->id] + ($payNow ? ['pay' => 1] : []))
+            ->with('status', $payNow ? 'Order placed. Complete the payment to confirm it.' : 'Order placed.');
     }
 }
