@@ -79,7 +79,7 @@ jobs:
             }
 
             rollback() {
-              echo "!! putting everything back"
+              set +e; echo "!! putting everything back"
               L=$(ls -1t $BK/restroone.caddy.* 2>/dev/null | head -1); [ -n "$L" ] && sudo cp "$L" $SITE && sudo systemctl reload caddy
               E=$(ls -1t .env.bak-reverb-* 2>/dev/null | head -1); [ -n "$E" ] && cp -p "$E" .env && fix_cache
               sudo systemctl disable --now restroone-reverb 2>/dev/null; sudo rm -f $UNIT; sudo systemctl daemon-reload
