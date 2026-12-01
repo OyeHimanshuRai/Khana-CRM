@@ -219,7 +219,7 @@ class TableBillService
      */
     public function settle(TableSession $session, array $options = []): Invoice
     {
-        return DB::transaction(function () use ($session, $options) {
+        $invoice = DB::transaction(function () use ($session, $options) {
             /*
              | Locked for the duration. Two people settling the same table on
              | two tills - which is exactly what a split bill looks like from
@@ -302,6 +302,20 @@ class TableBillService
 
             return $invoice;
         });
+
+        // The table has paid: its "bill please" and "waiter" alerts have been answered, so they stop shouting on the bell.
+        try {
+            \App\Models\Alert::allShops()
+                ->where('reference_type', $session->getMorphClass())
+                ->where('reference_id', $session->id)
+                ->whereIn('type', [\App\Models\Alert::BILL_REQUEST, \App\Models\Alert::SERVICE_CALL])
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $invoice;
     }
 
     /**

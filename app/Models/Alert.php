@@ -51,6 +51,12 @@ class Alert extends Model
     /** A guest's ticket - QR, storefront or API. */
     public const ORDER_PLACED = 'order_placed';
 
+    /** A guest at a table pressed "Call a waiter". */
+    public const SERVICE_CALL = 'service_call';
+
+    /** A guest at a table pressed "Ask for the bill". */
+    public const BILL_REQUEST = 'bill_request';
+
     /** The kitchen finished a table's ticket: the floor's cue to carry it out. */
     public const ORDER_READY = 'order_ready';
 
@@ -93,6 +99,8 @@ class Alert extends Model
         self::SECURITY => ['label' => 'Security', 'icon' => 'shield'],
         self::ORDER_PLACED => ['label' => 'New order', 'icon' => 'cart'],
         self::ORDER_READY => ['label' => 'Order ready to serve', 'icon' => 'bell'],
+        self::SERVICE_CALL => ['label' => 'Table calling a waiter', 'icon' => 'bell'],
+        self::BILL_REQUEST => ['label' => 'Table wants the bill', 'icon' => 'wallet'],
         self::FEEDBACK => ['label' => 'Guest feedback', 'icon' => 'star'],
         self::RESERVATION => ['label' => 'Table booking', 'icon' => 'calendar'],
         self::SIGNUP => ['label' => 'New sign-up', 'icon' => 'user-plus'],
@@ -258,6 +266,18 @@ class Alert extends Model
             self::DAY_CLOSE_PENDING => [
                 'en' => 'Day close is pending',
                 'hi' => 'डे क्लोज़ बाकी है',
+            ],
+            self::SERVICE_CALL => [
+                'en' => trim('Waiter wanted, '.$where, ', '),
+                'hi' => trim('वेटर चाहिए, '.$whereHi, ', '),
+            ],
+            self::BILL_REQUEST => [
+                'en' => trim('Bill please, '.$where, ', '),
+                'hi' => trim('बिल चाहिए, '.$whereHi, ', '),
+            ],
+            self::ORDER_READY => [
+                'en' => trim('Order ready, '.$where, ', '),
+                'hi' => trim('ऑर्डर तैयार है, '.$whereHi, ', '),
             ],
             self::TABLE_STUCK => [
                 'en' => 'A table is still open',

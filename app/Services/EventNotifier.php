@@ -124,6 +124,48 @@ class EventNotifier
         });
     }
 
+    /**
+     * A guest at a table asked for something: a waiter, or the bill.
+     *
+     * Said once per request kind per sitting in a short window: a guest who presses it four times because nobody
+     * came yet gets one alert on the staff's phones, not four buzzes (the alert's own key stops the repeat; a
+     * request still unanswered after the window raises a fresh one, which is the reminder).
+     *
+     * A waiter call goes to whoever works the floor; the bill request to whoever may see and settle the table's bill.
+     *
+     * @param  'waiter'|'bill'  $kind
+     */
+    public function tableCalled(TableSession $session, string $kind): void
+    {
+        $this->safely('table_call', function () use ($session, $kind) {
+            $session->loadMissing('table');
+            $table = $session->table;
+            $shop = $table !== null ? Shop::query()->withoutGlobalScopes()->find($table->shop_id) : null;
+
+            if ($table === null || $shop === null) {
+                return;
+            }
+
+            $window = intdiv(now()->timestamp, 180);
+            $bill = $kind === 'bill';
+
+            $total = $bill ? round((float) $session->orders()->sum('grand_total'), 2) : null;
+
+            $this->alerts->raise(
+                $shop,
+                $bill ? Alert::BILL_REQUEST : Alert::SERVICE_CALL,
+                ($bill ? 'Bill please' : 'Waiter wanted').' · Table '.$table->name,
+                ($bill ? 'bill_request' : 'service_call').':'.$session->id.':'.$window,
+                $bill ? 'Running total ₹'.number_format((float) $total, 2) : 'The guests at this table asked for a waiter.',
+                $bill ? route('admin.table-bills.show', $session->id, false) : route('admin.table-bills.index', [], false),
+                $session,
+                can: $bill ? 'pos.tables.view' : 'dining.tables.adjust',
+                level: 'warning',
+                expiresAt: now()->addHours(2),
+            );
+        });
+    }
+
     /** A guest told us how it was. A poor rating is worth a louder alert. */
     public function feedbackReceived(Feedback $feedback): void
     {

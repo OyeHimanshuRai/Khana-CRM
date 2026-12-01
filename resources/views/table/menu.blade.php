@@ -119,6 +119,8 @@
         @endforeach
     @endif
 
+    @include('table._call', ['withBill' => false])
+
     <footer class="t-foot">
         <p>Keep this page open — it is your table for this visit.</p>
     </footer>

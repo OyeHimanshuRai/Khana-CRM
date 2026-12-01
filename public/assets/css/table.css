@@ -681,3 +681,12 @@
     .t-body { background: #fff; }
     .t-card { border: 0; }
 }
+
+/* "Call a waiter" / "Ask for the bill": two big, calm buttons at the foot of the page. */
+.t-call { display: flex; gap: 10px; margin: 14px 0; }
+.t-call form { flex: 1; margin: 0; }
+.t-call-btn {
+    width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--t-line); background: var(--t-panel); color: inherit; font: inherit; font-weight: 600;
+}
+.t-call-btn:active { transform: scale(.98); }

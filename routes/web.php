@@ -297,6 +297,11 @@ Route::post('t/pay/confirm', [TablePaymentController::class, 'confirm'])
 
 // The guest's browser reporting that the checkout failed, so the attempt is
 // recorded as failed and Retry Payment opens a fresh one.
+// A guest raising a hand: "Call a waiter" / "Ask for the bill". Alerts the staff; see TableCallController.
+Route::post('t/call', [\App\Http\Controllers\TableCallController::class, 'store'])
+    ->middleware('throttle:guest-call')
+    ->name('table.call');
+
 Route::post('t/pay/failed', [TablePaymentController::class, 'failed'])
     ->middleware('throttle:guest-pay-confirm')
     ->name('table.pay.failed');

@@ -227,6 +227,8 @@ class AppServiceProvider extends ServiceProvider
             'guest-pay' => 10,
             'guest-pay-confirm' => 30,
             'guest-feedback' => 20,
+            // A hand raised: a few a minute is plenty, and the staff's phones are not for a guest's boredom.
+            'guest-call' => 6,
         ];
 
         foreach ($perSitting as $name => $perMinute) {

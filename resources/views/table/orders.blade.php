@@ -121,6 +121,8 @@
         @endif
     @endif
 
+    @include('table._call', ['withBill' => ! $orders->isEmpty()])
+
     <footer class="t-foot">
         <p><a href="{{ route('table.show') }}">&larr; Order something else</a></p>
 
