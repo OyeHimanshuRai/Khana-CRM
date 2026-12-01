@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\TableController;
 use Illuminate\Support\Facades\Route;
@@ -60,7 +62,27 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+/*
+| Signing in from the owner's phone app. Outside the token group (there is no token yet), so it carries its own
+| limit per address, on top of the five-attempts-per-account limit inside the controller.
+*/
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('api.auth.login');
+
 Route::middleware(['auth:sanctum', 'api.user', 'throttle:api', 'tenant.active', 'shop.subscribed'])->group(function () {
+
+    Route::post('auth/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
+
+    /* ------------------------------------------------------- the owner's app */
+
+    Route::prefix('owner')->group(function () {
+        Route::get('dashboard', [OwnerController::class, 'dashboard'])->middleware('api.user:dashboard:read')->name('api.owner.dashboard');
+        Route::get('sales', [OwnerController::class, 'sales'])->middleware('api.user:reports:read')->name('api.owner.sales');
+        Route::get('alerts', [OwnerController::class, 'alerts'])->middleware('api.user:alerts:read')->name('api.owner.alerts');
+        Route::post('alerts/{alert}/read', [OwnerController::class, 'readAlert'])->whereNumber('alert')->middleware('api.user:alerts:read')->name('api.owner.alerts.read');
+        Route::get('staff', [OwnerController::class, 'staff'])->middleware('api.user:staff:read')->name('api.owner.staff');
+        Route::post('devices', [OwnerController::class, 'registerDevice'])->middleware('api.user:alerts:read')->name('api.owner.devices.store');
+        Route::delete('devices', [OwnerController::class, 'unregisterDevice'])->middleware('api.user:alerts:read')->name('api.owner.devices.destroy');
+    });
 
     /*
     | Who am I. The first call any integrator makes, and the one that tells

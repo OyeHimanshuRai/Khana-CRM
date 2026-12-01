@@ -23,6 +23,19 @@ final class ApiAbilities
         'tables:read' => 'Read the floor and its tables',
         'orders:read' => 'Read orders and their status',
         'orders:write' => 'Create orders and move them along',
+        'dashboard:read' => 'Read the dashboard (today, kitchen, floor)',
+        'reports:read' => 'Read sales figures',
+        'alerts:read' => 'Read and dismiss notifications',
+        'staff:read' => 'Read the staff list',
+    ];
+
+    /**
+     * What the owner's phone app is given when somebody signs in to it: every ability above that the person
+     * may use today. The app never asks for more, and a right taken away later stops the token on its next call.
+     */
+    public const OWNER_APP = [
+        'dashboard:read', 'reports:read', 'alerts:read', 'staff:read',
+        'orders:read', 'orders:write', 'menu:read', 'menu:write', 'tables:read',
     ];
 
     /** ability => the permission it stands for */
@@ -32,6 +45,11 @@ final class ApiAbilities
         'tables:read' => 'dining.tables.view',
         'orders:read' => 'sales.orders.view',
         'orders:write' => 'sales.orders.create',
+        'dashboard:read' => 'dashboard.overview.view',
+        'reports:read' => 'reports.sales_report.view',
+        // The bell filters every row by its own right, so this only asks that the person may see the dashboard.
+        'alerts:read' => 'dashboard.overview.view',
+        'staff:read' => 'settings.users.view',
     ];
 
     public static function permissionFor(string $ability): ?string
