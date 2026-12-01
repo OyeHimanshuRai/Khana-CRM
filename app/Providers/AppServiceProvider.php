@@ -343,6 +343,9 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerBladeDirectives(): void
     {
+        // <script @nonce>: lets this site's own inline block run under the Content-Security-Policy (App\Support\Csp).
+        Blade::directive('nonce', fn () => '<?php echo \'nonce="\'.e(\App\Support\Csp::nonce()).\'"\'; ?>');
+
         Blade::if('allows', function (string $permission) {
             return auth()->check() && auth()->user()->can($permission);
         });

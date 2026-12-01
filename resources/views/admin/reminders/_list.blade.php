@@ -118,7 +118,7 @@
                                 @allows('crm.reminders.delete')
                                     <form method="POST" action="{{ route('admin.reminders.cancel', $reminder) }}"
                                           data-ajax data-refresh-list style="display:inline"
-                                          onsubmit="return confirm('Cancel this reminder? It will not be sent.')">
+                                          data-confirm="Cancel this reminder? It will not be sent.">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-icon is-danger"

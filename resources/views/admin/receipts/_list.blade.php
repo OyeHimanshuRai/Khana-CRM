@@ -93,7 +93,7 @@
                                 @allows('purchasing.receipts.approve')
                                     <form method="POST" action="{{ route('admin.receipts.post', $receipt) }}"
                                           data-ajax data-refresh-list style="display:inline"
-                                          onsubmit="return confirm('Post {{ $receipt->reference }}? The stock goes on the shelf and the supplier is billed.')">
+                                          data-confirm="Post {{ $receipt->reference }}? The stock goes on the shelf and the supplier is billed.">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-icon"
@@ -107,7 +107,7 @@
                                 @allows('purchasing.receipts.delete')
                                     <form method="POST" action="{{ route('admin.receipts.destroy', $receipt) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete draft {{ $receipt->reference }}? Nothing has moved yet.')">
+                                          data-confirm="Delete draft {{ $receipt->reference }}? Nothing has moved yet.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

@@ -77,7 +77,7 @@
                             @allows('content.demo_requests.delete')
                                 <form method="POST" action="{{ route('admin.demo-requests.destroy', $row) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete this enquiry from {{ addslashes($row->name) }}? Marking it closed keeps the record.')">
+                                      data-confirm="Delete this enquiry from {{ addslashes($row->name) }}? Marking it closed keeps the record.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Delete">

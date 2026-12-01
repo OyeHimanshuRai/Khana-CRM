@@ -53,6 +53,7 @@
 --}}
 @stack('scripts')
 
+    <script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
     <script src="{{ asset('assets/js/table-pwa.js') }}?v={{ filemtime(public_path('assets/js/table-pwa.js')) }}"></script>
 </body>
 </html>

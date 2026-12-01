@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Csp;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -9,11 +10,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Browser-side hardening applied to every response.
  *
- * What is deliberately not here is a Content-Security-Policy. The admin and
- * storefront pages rely on inline scripts and styles throughout, so a policy
- * strict enough to matter would break them, and one loose enough not to break
- * them would only look like protection. Output escaping (e() everywhere,
- * markdown with html stripped) is what stops XSS here.
+ * The Content-Security-Policy is App\Support\Csp: nonce-based, so this site's
+ * own inline scripts run and an injected one does not. It is sent as
+ * Report-Only until CSP_MODE=enforce - see config/security.php. Output escaping
+ * (e() everywhere, markdown with html stripped) is still the first wall.
  *
  * Headers a controller already set are left alone: the email preview sets its
  * own framing rules.
@@ -23,6 +23,9 @@ class SecurityHeaders
     /** @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next */
     public function handle(Request $request, Closure $next): Response
     {
+        // A new nonce for every request, before any view is rendered.
+        Csp::fresh();
+
         $response = $next($request);
 
         $defaults = [
@@ -53,6 +56,21 @@ class SecurityHeaders
         // box that later gets a certificate it would pin the wrong thing.
         if ($request->isSecure() && app()->isProduction()) {
             $defaults['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+        }
+
+        /*
+         | The full policy, for pages only (an API answer or an image has nothing to run). A response that already
+         | chose its own Content-Security-Policy keeps it - the email preview does.
+         */
+        $isPage = str_contains((string) $response->headers->get('Content-Type'), 'text/html');
+        $mode = Csp::mode();
+
+        if ($isPage && ! $response->headers->has('Content-Security-Policy')) {
+            if ($mode === 'enforce') {
+                $defaults['Content-Security-Policy'] = Csp::policy($request);
+            } elseif ($mode === 'report' && ! $response->headers->has('Content-Security-Policy-Report-Only')) {
+                $response->headers->set('Content-Security-Policy-Report-Only', Csp::policy($request));
+            }
         }
 
         foreach ($defaults as $name => $value) {

@@ -22,7 +22,7 @@
     </footer>
 
     @push('scripts')
-        <script>
+        <script @nonce>
             document.querySelector('[data-print]').addEventListener('click', function () { window.print(); });
         </script>
     @endpush

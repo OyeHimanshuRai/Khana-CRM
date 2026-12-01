@@ -70,7 +70,7 @@
                             @allows('settings.pages.delete')
                                 <form method="POST" action="{{ route('admin.pages.destroy', $page) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete this page? Anyone with its link will see “not found”.')">
+                                      data-confirm="Delete this page? Anyone with its link will see “not found”.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Delete this page">

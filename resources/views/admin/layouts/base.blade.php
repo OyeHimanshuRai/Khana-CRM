@@ -42,7 +42,7 @@
             'eagerness' => 'moderate',
         ]]];
     @endphp
-    <script type="speculationrules">@json($specRules, JSON_UNESCAPED_SLASHES)</script>
+    <script type="speculationrules" @nonce>@json($specRules, JSON_UNESCAPED_SLASHES)</script>
     @php
         /*
          | Tab icon and title, both from Settings > General when they are set.
@@ -75,7 +75,7 @@
         <link rel="icon" href="{{ url('favicon.ico') }}" sizes="any">
     @endif
 
-    <script>
+    <script @nonce>
         /* Applied before first paint so a dark-mode reload never flashes white.
            Kept inline and tiny on purpose - it must run before the stylesheets
            below are applied. Mirrors the keys used by layout.js. */
@@ -106,7 +106,7 @@
 </head>
 <body class="@yield('body-class')">
 
-<script>
+<script @nonce>
     /* Restores the collapsed rail before the shell paints, so a reload does
        not animate the sidebar shut. Body-level, hence not in <head>. */
     (function () {
@@ -160,7 +160,7 @@
 
 @if ($realtime)
     <script type="application/json" id="realtime-config">{!! json_encode($realtime, JSON_UNESCAPED_SLASHES) !!}</script>
-    <script>
+    <script @nonce>
         try {
             window.__realtime = JSON.parse(document.getElementById('realtime-config').textContent);
         } catch (e) { /* no live updates; the screens poll */ }
@@ -174,14 +174,14 @@
 --}}
 @auth
     <script type="application/json" id="notify-prefs">{!! json_encode(\App\Support\NotificationPreferences::for(auth()->user()), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script>
+    <script @nonce>
         try {
             window.__notifyPrefs = JSON.parse(document.getElementById('notify-prefs').textContent);
         } catch (e) { /* defaults: everything on */ }
     </script>
     @if (app(\App\Services\PushService::class)->isEnabled())
         {{-- The PUBLIC half of the Web Push key, which a browser needs to subscribe. The private half never leaves the server. --}}
-        <script>window.__push = {{ \Illuminate\Support\Js::from(['publicKey' => config('push.vapid.public_key'), 'url' => route('admin.devices.webpush')]) }};</script>
+        <script @nonce>window.__push = {{ \Illuminate\Support\Js::from(['publicKey' => config('push.vapid.public_key'), 'url' => route('admin.devices.webpush')]) }};</script>
     @endif
 @endauth
 
@@ -192,6 +192,8 @@
      */
     'js/skeleton.js',
     'js/app.js',
+    // The data-confirm / data-autosubmit / data-print ... attributes the pages use instead of inline handlers.
+    'js/page-actions.js',
     /*
      | On/off switches in a listing answer at once and carry an Undo. After
      | app.js, whose ajax events it listens to.

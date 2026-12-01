@@ -98,7 +98,7 @@
                                     <form method="POST"
                                           action="{{ route('admin.stock-adjustments.destroy', $adjustment) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete {{ $adjustment->reference }}? It has not been applied, so no stock changes.')">
+                                          data-confirm="Delete {{ $adjustment->reference }}? It has not been applied, so no stock changes.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

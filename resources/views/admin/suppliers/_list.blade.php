@@ -109,7 +109,7 @@
                             @allows('purchasing.suppliers.delete')
                                 <form method="POST" action="{{ route('admin.suppliers.destroy', $supplier) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Remove “{{ $supplier->displayName() }}”? Their purchase history is kept.')">
+                                      data-confirm="Remove “{{ $supplier->displayName() }}”? Their purchase history is kept.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

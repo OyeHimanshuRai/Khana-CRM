@@ -65,7 +65,7 @@
             <script src="{{ $checkoutScript }}"></script>
         @endif
         <script src="{{ asset('assets/js/shop-booking.js') }}?v={{ filemtime(public_path('assets/js/shop-booking.js')) }}"></script>
-        <script>
+        <script @nonce>
             (function () {
                 var button = document.querySelector('[data-order-pay]');
                 var box = document.querySelector('[data-order-pay-message]');
@@ -100,7 +100,7 @@
 
 @unless (in_array($order->status, [\App\Models\Order::DELIVERED, \App\Models\Order::CANCELLED], true))
     @push('scripts')
-        <script>
+        <script @nonce>
             /* Follow the order: when the shop moves it on (or a payment lands) the page refreshes itself. */
             (function () {
                 var url = @json(route('shop.orders.status', [$shop, $order->id]));

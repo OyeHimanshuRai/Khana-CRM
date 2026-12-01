@@ -37,7 +37,7 @@
                     @endif
 
                     <form method="POST" action="{{ route('admin.support.close', $ticket) }}" data-ajax
-                          onsubmit="return confirm('Close {{ $ticket->reference }}? A reply will no longer reopen it.')">
+                          data-confirm="Close {{ $ticket->reference }}? A reply will no longer reopen it.">
                         @csrf @method('PUT')
                         <button type="submit" class="btn btn-ghost">Close</button>
                     </form>

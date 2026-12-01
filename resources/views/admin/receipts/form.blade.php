@@ -334,7 +334,7 @@
 
                 @allows('purchasing.receipts.approve')
                     <button type="submit" class="btn btn-primary" name="intent" value="post"
-                            onclick="return confirm('Post this receipt? The stock goes on the shelf and the supplier is billed. It cannot be edited afterwards.')">
+                            data-confirm="Post this receipt? The stock goes on the shelf and the supplier is billed. It cannot be edited afterwards.">
                         Post &amp; put on the shelf
                     </button>
                 @endallows

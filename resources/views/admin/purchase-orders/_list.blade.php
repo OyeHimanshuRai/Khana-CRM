@@ -90,7 +90,7 @@
                                     <form method="POST"
                                           action="{{ route('admin.purchase-orders.destroy', $order) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete {{ $order->reference }}?')">
+                                          data-confirm="Delete {{ $order->reference }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

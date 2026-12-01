@@ -71,9 +71,9 @@
     @allows('dining.qr.create')
         <form method="POST" action="{{ route('admin.qr.regenerate', $table) }}"
               data-ajax data-close-modal data-refresh-list style="display:inline"
-              onsubmit="return confirm('{{ $table->activeQr
+              data-confirm="{{ $table->activeQr
                   ? 'Give table “'.$table->name.'” a new QR code? Every sticker already on that table stops working immediately.'
-                  : 'Issue a QR code for table “'.$table->name.'”?' }}')">
+                  : 'Issue a QR code for table “'.$table->name.'”?' }}">
             @csrf
             <button type="submit" class="btn btn-primary">
                 <x-icon name="{{ $table->activeQr ? 'zap' : 'plus' }}" :size="15" />

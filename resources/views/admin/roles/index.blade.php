@@ -88,7 +88,7 @@
                                     @allows('settings.roles.delete')
                                         @unless ($isSuper)
                                             <form method="POST" action="{{ route('admin.roles.destroy', $role) }}"
-                                                  onsubmit="return confirm('Delete the role &quot;{{ $role->name }}&quot;? This cannot be undone.')">
+                                                  data-confirm="Delete the role &quot;{{ $role->name }}&quot;? This cannot be undone.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-icon is-danger" title="Delete"

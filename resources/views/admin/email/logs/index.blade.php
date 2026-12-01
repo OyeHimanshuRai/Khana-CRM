@@ -23,7 +23,7 @@
                 <form method="POST" action="{{ route('admin.email.logs.destroy') }}"
                       data-ajax data-refresh-list
                       style="display:flex;gap:6px;align-items:center"
-                      onsubmit="return confirm('Delete every log entry older than the chosen period? This cannot be undone.')">
+                      data-confirm="Delete every log entry older than the chosen period? This cannot be undone.">
                     @csrf
                     @method('DELETE')
 
@@ -145,7 +145,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         /* Keep the Export link pointed at whatever the list is currently
            showing. ajax-list.js pushes the filtered URL; this mirrors its
            query string onto the download. */

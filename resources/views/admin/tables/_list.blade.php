@@ -68,7 +68,7 @@
                                 </label>
                                 {{-- Submits on change; the button is the no-JS path. --}}
                                 <select id="st-{{ $table->id }}" name="status" class="form-control"
-                                        onchange="this.form.requestSubmit()">
+                                        data-autosubmit="request">
                                     @foreach ($statuses as $key => $meta)
                                         <option value="{{ $key }}" @selected($table->status === $key)>
                                             {{ $meta['label'] }}
@@ -155,7 +155,7 @@
                             @allows('dining.tables.delete')
                                 <form method="POST" action="{{ route('admin.tables.destroy', $table) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete table “{{ $table->name }}”? Its QR code stops working immediately and this cannot be undone.')">
+                                      data-confirm="Delete table “{{ $table->name }}”? Its QR code stops working immediately and this cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

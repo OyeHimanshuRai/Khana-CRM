@@ -51,7 +51,7 @@
                 <form method="POST" action="{{ route('admin.profile.avatar.destroy') }}"
                       data-ajax data-profile-form data-avatar-remove
                       @unless ($user->avatarUrl()) hidden @endunless
-                      onsubmit="return confirm('Remove your profile picture?')">
+                      data-confirm="Remove your profile picture?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm">

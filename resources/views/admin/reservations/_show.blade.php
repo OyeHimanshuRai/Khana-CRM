@@ -139,7 +139,7 @@
 
                 <form method="POST" action="{{ route('admin.reservations.no-show', $reservation) }}"
                       data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Record {{ $reservation->guest_name }} as a no-show? The table is freed for somebody else.')">
+                      data-confirm="Record {{ $reservation->guest_name }} as a no-show? The table is freed for somebody else.">
                     @csrf @method('PUT')
 
                     <div class="field field-full">
@@ -185,7 +185,7 @@
         @unless ($reservation->isClosed() || $reservation->status === App\Models\Reservation::SEATED)
             <form method="POST" action="{{ route('admin.reservations.cancel', $reservation) }}"
                   data-ajax data-close-modal data-refresh-list style="display:inline"
-                  onsubmit="return confirm('Cancel {{ $reservation->guest_name }}’s booking?{{ $advance === \App\Models\PaymentIntent::PAID ? ' Their advance will be refunded.' : '' }}')">
+                  data-confirm="Cancel {{ $reservation->guest_name }}’s booking?{{ $advance === \App\Models\PaymentIntent::PAID ? ' Their advance will be refunded.' : '' }}">
                 @csrf @method('PUT')
                 @if ($advance === \App\Models\PaymentIntent::PAID)
                     <label class="check" style="margin-right:8px;display:inline-flex">

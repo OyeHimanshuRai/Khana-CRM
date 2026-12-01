@@ -26,7 +26,7 @@
             {{-- Printing is the browser's job. A server-rendered PDF would be
                  a dependency and a font-embedding problem for something every
                  browser already does from this page. --}}
-            <button type="button" class="btn btn-sm" onclick="window.print()">
+            <button type="button" class="btn btn-sm" data-print>
                 <x-icon name="file" :size="15" /> Print
             </button>
         </x-slot:actions>
@@ -40,7 +40,7 @@
                     <div class="field">
                         <label for="r-preset">Period</label>
                         <select id="r-preset" name="preset" class="form-control"
-                                onchange="this.form.submit()">
+                                data-autosubmit>
                             @foreach ($presets as $value => $label)
                                 <option value="{{ $value }}" @selected($range->preset === $value)>
                                     {{ $label }}

@@ -17,7 +17,7 @@
     a work order; one that carried totals would be handed to a guest by mistake
     about once a month.
 --}}
-<body class="kot-body" onload="window.print()">
+<body class="kot-body" data-print-on-load>
 
 <div class="kot">
     <header class="kot-head">
@@ -87,5 +87,6 @@
     </footer>
 </div>
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

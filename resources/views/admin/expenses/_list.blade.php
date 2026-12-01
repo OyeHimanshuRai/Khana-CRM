@@ -84,7 +84,7 @@
                                 @allows('finance.expenses.approve')
                                     <form method="POST" action="{{ route('admin.expenses.approve', $expense) }}"
                                           data-ajax data-refresh-list style="display:inline"
-                                          onsubmit="return confirm('Approve {{ $expense->reference }}? It will be recorded as money out.')">
+                                          data-confirm="Approve {{ $expense->reference }}? It will be recorded as money out.">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-icon"
@@ -109,7 +109,7 @@
                                 @allows('finance.expenses.delete')
                                     <form method="POST" action="{{ route('admin.expenses.destroy', $expense) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete {{ $expense->reference }}?')">
+                                          data-confirm="Delete {{ $expense->reference }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

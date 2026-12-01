@@ -120,7 +120,7 @@
                             @allows('content.events.delete')
                                 <form method="POST" action="{{ route('admin.events.destroy', $event) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $event->title }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $event->title }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

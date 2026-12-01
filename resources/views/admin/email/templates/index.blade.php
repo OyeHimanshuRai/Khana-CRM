@@ -116,7 +116,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         /* Merge-tag shortcuts in the template form. The chips live inside
            markup injected by modal.js, which never runs its own scripts - so
            the handler is delegated from here. Inserts at the caret rather

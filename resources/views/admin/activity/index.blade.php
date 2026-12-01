@@ -18,7 +18,7 @@
 
             @allows('settings.activity_logs.delete')
                 <form method="POST" action="{{ route('admin.activity.destroy') }}"
-                      onsubmit="return confirm('Delete all log entries older than 90 days?')">
+                      data-confirm="Delete all log entries older than 90 days?">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="older_than_days" value="90">
@@ -59,7 +59,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         document.addEventListener('ajaxlist:loaded', function (event) {
             var link = document.querySelector('[data-export-link]');
             if (!link) { return; }

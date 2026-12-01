@@ -20,7 +20,7 @@
         <x-slot:actions>
             @allows('settings.health.create')
                 <form method="POST" action="{{ route('admin.health.backup') }}" data-ajax
-                      onsubmit="return confirm('Take a backup now? On a large database this takes a minute or two.')">
+                      data-confirm="Take a backup now? On a large database this takes a minute or two.">
                     @csrf
                     <button type="submit" class="btn btn-primary">
                         <x-icon name="download" :size="15" /> Back up now
@@ -135,7 +135,7 @@
                 <div class="row-actions">
                     @allows('settings.health.edit')
                         <form method="POST" action="{{ route('admin.health.jobs.retry-all') }}" data-ajax
-                              onsubmit="return confirm('Retry every failed job? Anything with a real-world effect — a payment webhook, a campaign send — will run again.')">
+                              data-confirm="Retry every failed job? Anything with a real-world effect — a payment webhook, a campaign send — will run again.">
                             @csrf
                             <button type="submit" class="btn btn-sm">Retry all</button>
                         </form>
@@ -143,7 +143,7 @@
 
                     @allows('settings.health.delete')
                         <form method="POST" action="{{ route('admin.health.jobs.discard') }}" data-ajax
-                              onsubmit="return confirm('Discard every failed job? This destroys the only record of what went wrong.')">
+                              data-confirm="Discard every failed job? This destroys the only record of what went wrong.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm is-danger">Discard all</button>
@@ -189,7 +189,7 @@
 
                                     @allows('settings.health.delete')
                                         <form method="POST" action="{{ route('admin.health.jobs.discard') }}" data-ajax
-                                              onsubmit="return confirm('Discard this job? There will be no record of it.')">
+                                              data-confirm="Discard this job? There will be no record of it.">
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="uuid" value="{{ $job->uuid }}">

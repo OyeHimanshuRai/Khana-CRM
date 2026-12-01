@@ -47,7 +47,7 @@
                 @allows('purchasing.purchase_orders.edit')
                     <form method="POST" action="{{ route('admin.purchase-orders.cancel', $order) }}"
                           data-ajax data-redirect-delay="600" style="display:inline"
-                          onsubmit="return confirm('Cancel {{ $order->reference }}?')">
+                          data-confirm="Cancel {{ $order->reference }}?">
                         @csrf
                         @method('PUT')
                         <button type="submit" class="btn btn-sm is-danger">

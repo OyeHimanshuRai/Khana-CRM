@@ -43,7 +43,7 @@
     @allows($can.'.delete')
         <form method="POST" action="{{ route($routeBase.'.destroy', $row->id) }}"
               data-ajax data-refresh-list
-              onsubmit="return confirm('Delete {{ addslashes($label) }}? Hiding it keeps it for later.')">
+              data-confirm="Delete {{ addslashes($label) }}? Hiding it keeps it for later.">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-icon is-danger" aria-label="Delete {{ $label }}">

@@ -228,6 +228,7 @@
 </nav>
 
 <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 <script src="{{ asset('assets/js/shop-ui.js') }}?v={{ filemtime(public_path('assets/js/shop-ui.js')) }}"></script>
 @stack('scripts')
 </body>

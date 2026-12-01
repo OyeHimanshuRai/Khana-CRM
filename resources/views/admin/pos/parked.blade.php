@@ -75,7 +75,7 @@
 
                                     <form method="POST" action="{{ route('admin.pos.discard', $sale) }}"
                                           data-ajax
-                                          onsubmit="return confirm('Throw away {{ $sale->reference }}? Nothing was billed, so nothing is reversed — the basket is simply gone.')">
+                                          data-confirm="Throw away {{ $sale->reference }}? Nothing was billed, so nothing is reversed — the basket is simply gone.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

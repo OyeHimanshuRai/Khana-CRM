@@ -66,7 +66,7 @@
         @if ($firebasePush ?? null)
             {{-- Public web config only - see App\Models\FirebaseSetting. --}}
             <script type="application/json" id="firebase-config">{!! json_encode($firebasePush, JSON_UNESCAPED_SLASHES) !!}</script>
-            <script>
+            <script @nonce>
                 try {
                     window.__firebase = JSON.parse(document.getElementById('firebase-config').textContent);
                 } catch (e) { /* the bell still polls */ }

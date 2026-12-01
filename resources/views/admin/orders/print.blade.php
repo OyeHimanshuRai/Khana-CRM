@@ -94,5 +94,6 @@
     </section>
 </div>
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

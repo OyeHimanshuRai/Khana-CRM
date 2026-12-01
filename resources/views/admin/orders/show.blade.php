@@ -24,7 +24,7 @@
                 @endif
 
                 @if (! $order->hasInvoice() && ! $order->isCancelled())
-                    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('mark-paid-panel').scrollIntoView({behavior:'smooth'})">
+                    <button type="button" class="btn btn-primary btn-sm" data-scroll-to="mark-paid-panel">
                         <x-icon name="wallet" :size="15" /> Mark paid
                     </button>
                 @endif
@@ -41,7 +41,7 @@
                 @if (! $order->isCancelled())
                     <a class="btn btn-sm is-danger"
                        href="#"
-                       onclick="var r=prompt('Reason for cancelling this order?'); if(r){var f=document.getElementById('cancel-order-form'); f.querySelector('[name=reason]').value=r; f.requestSubmit();} return false;">
+                       data-prompt-submit="cancel-order-form" data-prompt="Reason for cancelling this order?">
                         <x-icon name="x" :size="15" /> Cancel
                     </a>
                     <form id="cancel-order-form" method="POST" action="{{ route('admin.orders.cancel', $order) }}" data-ajax style="display:none">

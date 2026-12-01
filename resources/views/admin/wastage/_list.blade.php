@@ -56,7 +56,7 @@
                             @allows('inventory.wastage.delete')
                                 <form method="POST" action="{{ route('admin.wastage.destroy', $entry) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Put {{ $entry->label() }} of {{ $entry->product?->name }} back on the shelf?')">
+                                      data-confirm="Put {{ $entry->label() }} of {{ $entry->product?->name }} back on the shelf?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon"

@@ -70,7 +70,7 @@
     {{-- ----------------------------------------------------- whole table --}}
     <form method="POST" action="{{ route('admin.table-bills.merge', $session) }}"
           data-ajax data-close-modal
-          onsubmit="return confirm('Move everything from table {{ $session->table?->code }} onto the other table? This one will be closed.')">
+          data-confirm="Move everything from table {{ $session->table?->code }} onto the other table? This one will be closed.">
         @csrf
         @method('PUT')
 

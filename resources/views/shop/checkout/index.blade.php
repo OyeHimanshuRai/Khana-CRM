@@ -110,7 +110,7 @@
         </div>
     </form>
 
-    <script>
+    <script @nonce>
         var toggle = document.getElementById('new-address-toggle');
         var fields = document.getElementById('new-address-fields');
         if (toggle && fields) {

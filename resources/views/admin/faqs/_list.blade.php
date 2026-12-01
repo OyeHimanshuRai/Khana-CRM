@@ -98,7 +98,7 @@
                             @allows('content.faqs.delete')
                                 <form method="POST" action="{{ route('admin.faqs.destroy', $faq) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete this FAQ? This cannot be undone.')">
+                                      data-confirm="Delete this FAQ? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

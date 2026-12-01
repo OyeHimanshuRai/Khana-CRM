@@ -30,11 +30,12 @@
         <div class="mark" aria-hidden="true"><i></i></div>
         <h1>You are offline</h1>
         <p>This screen needs a connection so that it always shows what is happening right now. It will come back by itself once the network does.</p>
-        <button type="button" onclick="location.reload()">Try again</button>
+        <button type="button" data-reload>Try again</button>
     </main>
-    <script>
+    <script @nonce>
         // Go back to where the person was the moment the network returns.
         window.addEventListener('online', function () { location.reload(); });
+        document.addEventListener('click', function (e) { if (e.target.closest('[data-reload]')) { location.reload(); } });
     </script>
 </body>
 </html>

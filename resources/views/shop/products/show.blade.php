@@ -83,9 +83,9 @@
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <div class="shop-qty">
-                    <button type="button" onclick="this.nextElementSibling.stepDown()" aria-label="One less"><x-shop-icon name="minus" :size="16" /></button>
+                    <button type="button" data-step="down" aria-label="One less"><x-shop-icon name="minus" :size="16" /></button>
                     <input type="number" name="quantity" value="1" min="1" step="1" aria-label="Quantity">
-                    <button type="button" onclick="this.previousElementSibling.stepUp()" aria-label="One more"><x-shop-icon name="plus" :size="16" /></button>
+                    <button type="button" data-step="up" aria-label="One more"><x-shop-icon name="plus" :size="16" /></button>
                 </div>
                 <button type="submit" class="shop-btn shop-btn-grow" @disabled($block !== null)>
                     <x-shop-icon name="cart" :size="18" /> Add to cart
@@ -93,7 +93,7 @@
 
                 @auth('customer')
                     <button type="button" class="shop-icon-btn shop-heart" aria-label="Add to wishlist"
-                        onclick="fetch('{{ route('shop.wishlist.toggle', [$shop, $product]) }}', {method:'POST', headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'}}).then(r=>r.json()).then(d=>Toast.success(d.message))">
+                        data-wishlist-url="{{ route('shop.wishlist.toggle', [$shop, $product]) }}">
                         <x-shop-icon name="heart" :size="20" />
                     </button>
                 @endauth

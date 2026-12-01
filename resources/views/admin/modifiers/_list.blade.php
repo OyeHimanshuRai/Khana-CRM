@@ -102,7 +102,7 @@
                             @allows('inventory.modifiers.delete')
                                 <form method="POST" action="{{ route('admin.modifiers.destroy', $modifier) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $modifier->name }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $modifier->name }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

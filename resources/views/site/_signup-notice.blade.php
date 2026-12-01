@@ -20,7 +20,7 @@
             <button type="button" class="lp-notice-close" aria-label="Close this message" data-signup-notice-close>×</button>
         </div>
     </section>
-    <script>
+    <script @nonce>
         document.querySelector('[data-signup-notice-close]').addEventListener('click', function () {
             document.querySelector('[data-signup-notice]').remove();
         });

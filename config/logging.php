@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // What a browser says the Content-Security-Policy would block (App\Http\Controllers\Api\CspReportController).
+        'csp' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/csp.log'),
+            'level' => 'info',
+            'days' => 7,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

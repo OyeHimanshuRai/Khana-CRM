@@ -97,7 +97,7 @@
                             <form method="POST" action="{{ route('admin.plans.status', $plan) }}"
                                   data-ajax data-refresh-list style="display:inline"
                                   @if ($plan->is_active && $subscribers > 0)
-                                      onsubmit="return confirm('Withdraw “{{ $plan->name }}” from sale? The {{ $subscribers }} business(es) on it keep it — it simply stops being offered to anybody new.')"
+                                      data-confirm="Withdraw “{{ $plan->name }}” from sale? The {{ $subscribers }} business(es) on it keep it — it simply stops being offered to anybody new."
                                   @endif>
                                 @csrf
                                 @method('PUT')
@@ -141,7 +141,7 @@
                                 @if ($plan->subscriptions_count === 0)
                                     <form method="POST" action="{{ route('admin.plans.destroy', $plan) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete “{{ $plan->name }}”? Nobody has ever been on it, so nothing is lost.')">
+                                          data-confirm="Delete “{{ $plan->name }}”? Nobody has ever been on it, so nothing is lost.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

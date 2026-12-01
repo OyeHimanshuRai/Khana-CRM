@@ -29,7 +29,7 @@
 
 @push('scripts')
     <script src="{{ $checkoutScript }}"></script>
-    <script>
+    <script @nonce>
         /*
          | The guest's checkout.
          |

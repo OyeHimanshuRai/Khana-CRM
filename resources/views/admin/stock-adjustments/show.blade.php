@@ -33,7 +33,7 @@
                 --}}
                 <form method="POST" action="{{ route('admin.stock-adjustments.approve', $adjustment) }}"
                       data-ajax data-redirect-delay="600" style="display:inline"
-                      onsubmit="return confirm('Apply {{ $adjustment->reference }}? Stock will be corrected immediately and this cannot be undone — only corrected by another adjustment.')">
+                      data-confirm="Apply {{ $adjustment->reference }}? Stock will be corrected immediately and this cannot be undone — only corrected by another adjustment.">
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-primary btn-sm">
@@ -43,7 +43,7 @@
 
                 <form method="POST" action="{{ route('admin.stock-adjustments.reject', $adjustment) }}"
                       data-ajax data-redirect-delay="600" style="display:inline"
-                      onsubmit="return confirm('Reject {{ $adjustment->reference }}? No stock changes.')">
+                      data-confirm="Reject {{ $adjustment->reference }}? No stock changes.">
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-sm is-danger">

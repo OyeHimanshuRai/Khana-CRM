@@ -81,7 +81,7 @@
                 <form method="POST" action="{{ $act('approve') }}" data-ajax data-close-modal data-refresh-list>@csrf
                     <button class="btn btn-sm btn-primary" type="submit">Approve</button></form>
                 <form method="POST" action="{{ $act('reject') }}" data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Reject this activation? The key can be entered again.')">@csrf
+                      data-confirm="Reject this activation? The key can be entered again.">@csrf
                     <button class="btn btn-sm" type="submit">Reject</button></form>
             @endif
 
@@ -92,7 +92,7 @@
 
             @if ($status === License::ACTIVE)
                 <form method="POST" action="{{ $act('deactivate') }}" data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Deactivate this license? The customer is locked out until you switch it back on.')">@csrf
+                      data-confirm="Deactivate this license? The customer is locked out until you switch it back on.">@csrf
                     <button class="btn btn-sm" type="submit">Deactivate</button></form>
             @endif
 
@@ -101,13 +101,13 @@
                     <button class="btn btn-sm btn-primary" type="submit">Unblock license</button></form>
             @elseif ($status !== License::REVOKED)
                 <form method="POST" action="{{ $act('block') }}" data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Block this license?')">@csrf
+                      data-confirm="Block this license?">@csrf
                     <button class="btn btn-sm" type="submit">Block license</button></form>
             @endif
 
             @if ($canReset)
                 <form method="POST" action="{{ $act('reset') }}" data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Reset the activation? The customer will have to enter the key again.')">@csrf
+                      data-confirm="Reset the activation? The customer will have to enter the key again.">@csrf
                     <button class="btn btn-sm" type="submit">Reset</button></form>
             @endif
 
@@ -117,7 +117,7 @@
                         <button class="btn btn-sm btn-primary" type="submit">Unblock customer</button></form>
                 @else
                     <form method="POST" action="{{ $act('block-customer') }}" data-ajax data-close-modal data-refresh-list
-                          onsubmit="var r = prompt('Why is {{ addslashes($license->tenant->name) }} being blocked?'); if (!r) { return false; } this.querySelector('[name=reason]').value = r; return true;">@csrf
+                          data-prompt-reason="Why is {{ $license->tenant->name }} being blocked?">@csrf
                         <input type="hidden" name="reason" value="">
                         <button class="btn btn-sm is-danger" type="submit">Block customer</button></form>
                 @endif
@@ -125,7 +125,7 @@
 
             @if ($status !== License::REVOKED)
                 <form method="POST" action="{{ $act('revoke') }}" data-ajax data-close-modal data-refresh-list
-                      onsubmit="return confirm('Revoke this license for good? The key can never be used again.')">@csrf
+                      data-confirm="Revoke this license for good? The key can never be used again.">@csrf
                     <button class="btn btn-sm is-danger" type="submit">Revoke</button></form>
             @endif
         </div>

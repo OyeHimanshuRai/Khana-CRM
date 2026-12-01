@@ -13,7 +13,7 @@
                 @allows('purchasing.returns.approve')
                     <form method="POST" action="{{ route('admin.purchase-returns.approve', $return) }}"
                           data-ajax data-redirect-delay="600" style="display:inline"
-                          onsubmit="return confirm('Accept {{ $return->reference }}? The goods leave the shelf and the supplier is settled.')">
+                          data-confirm="Accept {{ $return->reference }}? The goods leave the shelf and the supplier is settled.">
                         @csrf
                         @method('PUT')
                         <button type="submit" class="btn btn-primary btn-sm">

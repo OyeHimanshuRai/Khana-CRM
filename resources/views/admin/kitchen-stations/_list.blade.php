@@ -121,7 +121,7 @@
                             @allows('kitchen.stations.delete')
                                 <form method="POST" action="{{ route('admin.kitchen-stations.destroy', $station) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $station->name }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $station->name }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

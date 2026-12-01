@@ -103,7 +103,7 @@
                             @allows('settings.printers.delete')
                                 <form method="POST" action="{{ route('admin.printers.destroy', $printer) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Remove “{{ $printer->name }}”? Anything routed to it falls back to the default, or to browser printing.')">
+                                      data-confirm="Remove “{{ $printer->name }}”? Anything routed to it falls back to the default, or to browser printing.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

@@ -22,7 +22,7 @@
                         </div>
                         <div class="shop-card-meta">{{ $address->line() }} &middot; {{ $address->mobile }}</div>
                     </div>
-                    <form action="{{ route('shop.account.addresses.destroy', [$shop, $address]) }}" method="POST" onsubmit="return confirm('Remove this address?')">
+                    <form action="{{ route('shop.account.addresses.destroy', [$shop, $address]) }}" method="POST" data-confirm="Remove this address?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="shop-btn shop-btn-outline shop-btn-sm" style="border-color:var(--shop-danger);color:var(--shop-danger);">Remove</button>

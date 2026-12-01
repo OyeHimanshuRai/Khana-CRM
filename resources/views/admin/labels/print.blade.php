@@ -10,7 +10,7 @@
         :root { --label-w: {{ $size['width'] }}; --label-h: {{ $size['height'] }}; }
     </style>
 </head>
-<body class="labels-body" onload="window.print()">
+<body class="labels-body" data-print-on-load>
 
 <div class="labels-sheet">
     @foreach ($labels as $item)
@@ -41,5 +41,6 @@
     @endforeach
 </div>
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

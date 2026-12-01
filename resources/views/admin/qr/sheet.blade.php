@@ -18,7 +18,7 @@
     here from a "Print sheet" button in a new tab; making them reach for
     Ctrl+P after that is a step with no decision in it.
 --}}
-<body class="qr-body" onload="window.print()">
+<body class="qr-body" data-print-on-load>
 
 {{--
     Screen-only controls. `qr-toolbar` is display:none in the print
@@ -38,7 +38,7 @@
             </a>
         @endforeach
 
-        <button type="button" onclick="window.print()">Print</button>
+        <button type="button" data-print>Print</button>
     </div>
 </div>
 
@@ -78,5 +78,6 @@
     </div>
 @endif
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

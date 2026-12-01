@@ -28,7 +28,7 @@
 
         <label class="shop-toolbar-sort">
             <span class="sr-only">Sort by</span>
-            <select name="sort" id="sort" onchange="this.form.submit()">
+            <select name="sort" id="sort" data-autosubmit>
                 <option value="">Recommended</option>
                 <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: low to high</option>
                 <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: high to low</option>
@@ -42,7 +42,7 @@
                 @if ($brands->isNotEmpty())
                     <div class="shop-filter-group">
                         <label for="brand_id">Brand</label>
-                        <select name="brand_id" id="brand_id" onchange="this.form.submit()">
+                        <select name="brand_id" id="brand_id" data-autosubmit>
                             <option value="">All brands</option>
                             @foreach ($brands as $brand)
                                 <option value="{{ $brand->id }}" @selected(request('brand_id') == $brand->id)>{{ $brand->name }}</option>

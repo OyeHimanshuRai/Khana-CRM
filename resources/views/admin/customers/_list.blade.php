@@ -140,7 +140,7 @@
                             @allows('crm.customers.delete')
                                 <form method="POST" action="{{ route('admin.customers.destroy', $customer) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Remove “{{ $customer->name }}”? Their invoices are kept for audit.')">
+                                      data-confirm="Remove “{{ $customer->name }}”? Their invoices are kept for audit.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

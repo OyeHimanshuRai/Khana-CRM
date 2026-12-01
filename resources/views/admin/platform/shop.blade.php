@@ -19,7 +19,7 @@
 
             @allows('settings.shops.edit')
                 <form method="POST" action="{{ route('admin.shops.status', $shop->id) }}" data-ajax data-redirect-delay="0"
-                      style="display:inline" onsubmit="this.addEventListener('ajax:success', function () { location.reload(); })">
+                      style="display:inline" data-reload-on-success>
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-sm">{{ $shop->is_active ? 'Deactivate' : 'Activate' }}</button>

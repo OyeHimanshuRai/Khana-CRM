@@ -59,7 +59,7 @@
 @if ($available > 0.009 && $live)
     <form method="POST" action="{{ route('admin.online-payments.refund', $intent) }}"
           data-ajax data-close-modal data-refresh-list
-          onsubmit="return confirm('Send this money back to the guest? It cannot be undone from here.')">
+          data-confirm="Send this money back to the guest? It cannot be undone from here.">
         @csrf
 
         <div class="form-section">

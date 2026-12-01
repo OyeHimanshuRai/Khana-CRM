@@ -160,7 +160,7 @@
                     </div>
                     @allows('content.sliders.delete')
                         <form method="POST" action="{{ route('admin.storefront.slides.destroy', $slide->id) }}"
-                              onsubmit="return confirm('Remove this slide from the shop?')">
+                              data-confirm="Remove this slide from the shop?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-ghost btn-sm">Remove</button>

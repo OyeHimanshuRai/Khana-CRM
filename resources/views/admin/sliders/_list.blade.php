@@ -153,7 +153,7 @@
 
                                         <form method="POST" action="{{ route('admin.sliders.destroy', $slider) }}"
                                               data-ajax data-refresh-list
-                                              onsubmit="return confirm('Delete “{{ $slider->title }}”? Its media is deleted too, and this cannot be undone.')">
+                                              data-confirm="Delete “{{ $slider->title }}”? Its media is deleted too, and this cannot be undone.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="dropdown-item is-danger">

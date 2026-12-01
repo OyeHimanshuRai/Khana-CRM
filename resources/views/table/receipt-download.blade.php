@@ -14,5 +14,6 @@
     <div class="t-receipt">
         @include('table._receipt')
     </div>
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

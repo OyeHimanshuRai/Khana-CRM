@@ -319,7 +319,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         /* "Bill printer": POST the invoice to the network printer. A second
            copy asks for a reason - the server says so with a 422 and this asks. */
         (function () {

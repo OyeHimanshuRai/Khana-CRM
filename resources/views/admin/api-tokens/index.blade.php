@@ -132,7 +132,7 @@
                                 @allows('settings.api_tokens.delete')
                                     <form method="POST" action="{{ route('admin.api-tokens.destroy', $token->id) }}"
                                           data-ajax
-                                          onsubmit="return confirm('Revoke “{{ $token->name }}”? Anything using it stops working immediately.')">
+                                          data-confirm="Revoke “{{ $token->name }}”? Anything using it stops working immediately.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger" aria-label="Revoke">

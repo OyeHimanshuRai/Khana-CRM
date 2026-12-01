@@ -264,7 +264,7 @@
              data-edit-url="{{ route('admin.products.edit', ':id') }}"></div>
         <script src="{{ asset('assets/js/product-scan.js') }}?v={{ filemtime(public_path('assets/js/product-scan.js')) }}"></script>
     @endif
-    <script>
+    <script @nonce>
         (function () {
             var STORAGE_KEY = 'erp.products.view';
             var toggle = document.querySelector('[data-view-toggle]');

@@ -19,7 +19,7 @@
                     {{-- A fresh link, for when the first email bounced, went
                          to spam, or expired before they got to it. --}}
                     <form method="POST" action="{{ route('admin.users.welcome', $user) }}" data-ajax
-                          onsubmit="return confirm('Send a welcome email to {{ $user->email }}? It carries a new set-password link, which replaces any earlier one.')">
+                          data-confirm="Send a welcome email to {{ $user->email }}? It carries a new set-password link, which replaces any earlier one.">
                         @csrf
                         <button type="submit" class="btn btn-sm">
                             <x-icon name="mail" :size="14" /> Resend welcome email

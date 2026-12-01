@@ -33,7 +33,7 @@
                             @csrf
                             @method('PATCH')
                             <div class="shop-qty">
-                                <input type="number" name="quantity" value="{{ rtrim(rtrim(number_format($line['quantity'], 3), '0'), '.') }}" min="0" step="1" onchange="this.form.submit()">
+                                <input type="number" name="quantity" value="{{ rtrim(rtrim(number_format($line['quantity'], 3), '0'), '.') }}" min="0" step="1" data-autosubmit>
                             </div>
                         </form>
 

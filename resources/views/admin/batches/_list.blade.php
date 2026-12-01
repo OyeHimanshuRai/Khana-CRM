@@ -119,7 +119,7 @@
                             @allows('inventory.batches.delete')
                                 <form method="POST" action="{{ route('admin.batches.destroy', $batch) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete batch “{{ $batch->batch_no }}”? This cannot be undone.')">
+                                      data-confirm="Delete batch “{{ $batch->batch_no }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

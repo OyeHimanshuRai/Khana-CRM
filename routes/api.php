@@ -66,6 +66,12 @@ use Illuminate\Support\Facades\Route;
 | Signing in from the owner's phone app. Outside the token group (there is no token yet), so it carries its own
 | limit per address, on top of the five-attempts-per-account limit inside the controller.
 */
+/*
+| Where browsers report what the Content-Security-Policy would have blocked. No sign-in (the browser sends it by
+| itself), so it is throttled per address, read-only apart from one log line, and answers 204 to everything.
+*/
+Route::post('csp-report', \App\Http\Controllers\Api\CspReportController::class)->middleware('throttle:20,1')->name('api.csp-report');
+
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('api.auth.login');
 
 Route::middleware(['auth:sanctum', 'api.user', 'throttle:api', 'tenant.active', 'shop.subscribed'])->group(function () {

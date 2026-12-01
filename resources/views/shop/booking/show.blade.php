@@ -83,7 +83,7 @@
         <script src="{{ $checkoutScript }}"></script>
     @endif
     <script src="{{ asset('assets/js/shop-booking.js') }}?v={{ filemtime(public_path('assets/js/shop-booking.js')) }}"></script>
-    <script>
+    <script @nonce>
         (function () {
             var box = document.querySelector('[data-message]');
             function say(text, tone) { box.hidden = !text; box.textContent = text || ''; box.className = 'book-status book-status-' + (tone || 'wait'); }

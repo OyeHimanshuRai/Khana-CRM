@@ -97,7 +97,7 @@
                                 @unless ($campaign->isFinished())
                                     <form method="POST" action="{{ route('admin.campaigns.cancel', $campaign) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Stop “{{ $campaign->name }}”? Anything already sent cannot be recalled.')">
+                                          data-confirm="Stop “{{ $campaign->name }}”? Anything already sent cannot be recalled.">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-sm is-danger">Stop</button>
@@ -109,7 +109,7 @@
                                 @if ($campaign->status !== App\Models\Campaign::SENDING)
                                     <form method="POST" action="{{ route('admin.campaigns.destroy', $campaign) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete “{{ $campaign->name }}” and its recipient list?')">
+                                          data-confirm="Delete “{{ $campaign->name }}” and its recipient list?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger" aria-label="Delete">

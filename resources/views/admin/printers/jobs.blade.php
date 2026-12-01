@@ -47,7 +47,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         /* Retry a failed print. Delegated, because the log is swapped by AJAX. */
         document.addEventListener('click', function (event) {
             var button = event.target.closest('[data-retry-job]');

@@ -106,7 +106,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         /*
          | Let the phone fill the code in. Where the browser can read a code out of
          | an incoming SMS (WebOTP), it does, fills the box and confirms. That only

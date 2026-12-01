@@ -98,7 +98,7 @@
                             @allows('inventory.categories.delete')
                                 <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $category->name }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $category->name }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

@@ -124,7 +124,7 @@
                             Status for table {{ $table->name }}
                         </label>
                         <select id="plan-st-{{ $table->id }}" name="status"
-                                onchange="this.form.requestSubmit()">
+                                data-autosubmit="request">
                             @foreach ($statuses as $key => $meta)
                                 <option value="{{ $key }}" @selected($table->status === $key)>
                                     {{ $meta['label'] }}

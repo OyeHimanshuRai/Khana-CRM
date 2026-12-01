@@ -100,7 +100,7 @@
                             @allows('dining.floors.delete')
                                 <form method="POST" action="{{ route('admin.floors.destroy', $floor) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $floor->name }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $floor->name }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

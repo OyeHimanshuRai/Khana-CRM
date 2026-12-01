@@ -35,7 +35,7 @@
 
                 <form method="POST" action="{{ route('admin.stock-transfers.reject', $transfer) }}"
                       data-ajax data-redirect-delay="600" style="display:inline"
-                      onsubmit="return confirm('Reject {{ $transfer->reference }}? No stock moves.')">
+                      data-confirm="Reject {{ $transfer->reference }}? No stock moves.">
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-sm is-danger">
@@ -49,7 +49,7 @@
                      confirmation says exactly that. --}}
                 <form method="POST" action="{{ route('admin.stock-transfers.dispatch', $transfer) }}"
                       data-ajax data-redirect-delay="600" style="display:inline"
-                      onsubmit="return confirm('Dispatch {{ $transfer->reference }}? The stock leaves {{ $transfer->fromWarehouse?->name }} now and will be in transit until it is received.')">
+                      data-confirm="Dispatch {{ $transfer->reference }}? The stock leaves {{ $transfer->fromWarehouse?->name }} now and will be in transit until it is received.">
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-primary btn-sm">

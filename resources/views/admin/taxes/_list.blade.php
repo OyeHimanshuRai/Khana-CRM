@@ -88,7 +88,7 @@
                             @allows('finance.taxes.delete')
                                 <form method="POST" action="{{ route('admin.taxes.destroy', $rate) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $rate->name }}”? This cannot be undone.')">
+                                      data-confirm="Delete “{{ $rate->name }}”? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

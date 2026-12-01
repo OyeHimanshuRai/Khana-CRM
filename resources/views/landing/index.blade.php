@@ -36,7 +36,7 @@
             'eagerness' => 'moderate',
         ]]];
     @endphp
-    <script type="speculationrules">@json($specRules, JSON_UNESCAPED_SLASHES)</script>
+    <script type="speculationrules" @nonce>@json($specRules, JSON_UNESCAPED_SLASHES)</script>
 
     @include('site._seo', [
         'title' => $site['meta_title'],

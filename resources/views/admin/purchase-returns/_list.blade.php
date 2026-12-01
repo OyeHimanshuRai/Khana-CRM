@@ -84,7 +84,7 @@
                                     <form method="POST"
                                           action="{{ route('admin.purchase-returns.approve', $row) }}"
                                           data-ajax data-refresh-list style="display:inline"
-                                          onsubmit="return confirm('Accept {{ $row->reference }}? The goods leave the shelf and the supplier is settled.')">
+                                          data-confirm="Accept {{ $row->reference }}? The goods leave the shelf and the supplier is settled.">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-icon"
@@ -110,7 +110,7 @@
                                     <form method="POST"
                                           action="{{ route('admin.purchase-returns.destroy', $row) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete {{ $row->reference }}? Nothing has moved yet.')">
+                                          data-confirm="Delete {{ $row->reference }}? Nothing has moved yet.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

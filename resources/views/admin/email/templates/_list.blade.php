@@ -147,7 +147,7 @@
                                         <form method="POST"
                                               action="{{ route('admin.email.templates.destroy', $template) }}"
                                               data-ajax data-refresh-list
-                                              onsubmit="return confirm('Delete “{{ $template->name }}”? Campaigns already made from it are unaffected.')">
+                                              data-confirm="Delete “{{ $template->name }}”? Campaigns already made from it are unaffected.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="dropdown-item is-danger">

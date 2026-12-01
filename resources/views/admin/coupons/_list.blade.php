@@ -84,7 +84,7 @@
                             @allows('sales.coupons.delete')
                                 <form method="POST" action="{{ route('admin.coupons.destroy', $coupon) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Remove coupon “{{ $coupon->code }}”?')">
+                                      data-confirm="Remove coupon “{{ $coupon->code }}”?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Remove {{ $coupon->code }}">

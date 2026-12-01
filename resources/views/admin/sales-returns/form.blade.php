@@ -266,7 +266,7 @@
 
                         @allows('sales.returns.approve')
                             <button type="submit" class="btn btn-primary" name="intent" value="approve"
-                                    onclick="return confirm('Accept this return now? Resalable goods go back on the shelf and the customer is settled.')">
+                                    data-confirm="Accept this return now? Resalable goods go back on the shelf and the customer is settled.">
                                 Accept the return
                             </button>
                         @endallows

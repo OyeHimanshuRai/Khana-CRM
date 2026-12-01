@@ -138,7 +138,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script @nonce>
         // Keep the Export link pointing at whatever the list is currently showing.
         document.addEventListener('ajaxlist:loaded', function (event) {
             var link = document.querySelector('[data-export-link]');

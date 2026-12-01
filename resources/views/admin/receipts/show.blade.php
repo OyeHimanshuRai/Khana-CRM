@@ -19,7 +19,7 @@
                 @allows('purchasing.receipts.approve')
                     <form method="POST" action="{{ route('admin.receipts.post', $receipt) }}"
                           data-ajax data-redirect-delay="600" style="display:inline"
-                          onsubmit="return confirm('Post {{ $receipt->reference }}? The stock goes on the shelf and the supplier is billed.')">
+                          data-confirm="Post {{ $receipt->reference }}? The stock goes on the shelf and the supplier is billed.">
                         @csrf
                         @method('PUT')
                         <button type="submit" class="btn btn-primary btn-sm">

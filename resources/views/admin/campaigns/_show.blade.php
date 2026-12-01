@@ -53,7 +53,7 @@
 
             <form method="POST" action="{{ route('admin.campaigns.send', $campaign) }}"
                   data-ajax data-close-modal data-refresh-list
-                  onsubmit="return confirm('Queue this campaign? Once it starts going out it cannot be recalled.')">
+                  data-confirm="Queue this campaign? Once it starts going out it cannot be recalled.">
                 @csrf
 
                 <div class="settings-grid">
@@ -122,7 +122,7 @@
         @unless ($campaign->isFinished())
             <form method="POST" action="{{ route('admin.campaigns.cancel', $campaign) }}"
                   data-ajax data-close-modal data-refresh-list style="display:inline"
-                  onsubmit="return confirm('Stop this campaign? Anything already sent cannot be recalled.')">
+                  data-confirm="Stop this campaign? Anything already sent cannot be recalled.">
                 @csrf
                 @method('PUT')
                 <button type="submit" class="btn is-danger">Stop</button>

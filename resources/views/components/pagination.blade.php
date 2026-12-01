@@ -56,7 +56,7 @@
             @endforeach
 
             <label for="per-page">Rows per page</label>
-            <select id="per-page" name="per_page" data-ajax-filter onchange="this.form.submit()">
+            <select id="per-page" name="per_page" data-ajax-filter data-autosubmit>
                 @foreach ($pageSizes as $size)
                     <option value="{{ $size }}" @selected((int) $perPage === (int) $size)>{{ $size }}</option>
                 @endforeach

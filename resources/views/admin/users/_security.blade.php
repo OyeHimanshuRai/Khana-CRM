@@ -56,7 +56,7 @@
     <div class="sec-toolbar">
         <form method="POST" action="{{ route('admin.users.sessions.destroy-all', $user) }}"
               data-ajax data-ajax-reload
-              onsubmit="return confirm('Sign {{ $user->name }} out of every device?')">
+              data-confirm="Sign {{ $user->name }} out of every device?">
             @csrf
             @method('DELETE')
             {{-- Spares the admin's own session when they are looking at
@@ -154,7 +154,7 @@
                                             <form method="POST"
                                                   action="{{ route('admin.users.sessions.destroy', [$user, $session]) }}"
                                                   data-ajax data-ajax-reload
-                                                  onsubmit="return confirm('Sign out {{ $session->describeDevice() }}?')">
+                                                  data-confirm="Sign out {{ $session->describeDevice() }}?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm">Log out</button>
@@ -416,7 +416,7 @@
                                             <form method="POST"
                                                   action="{{ route('admin.users.ips.unblock', [$user, $block]) }}"
                                                   data-ajax data-ajax-reload
-                                                  onsubmit="return confirm('Unblock {{ $block->ip_address }}?')">
+                                                  data-confirm="Unblock {{ $block->ip_address }}?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm">Unblock</button>

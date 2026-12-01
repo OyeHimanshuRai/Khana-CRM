@@ -29,7 +29,7 @@
             'eagerness' => 'moderate',
         ]]];
     @endphp
-    <script type="speculationrules">@json($specRules, JSON_UNESCAPED_SLASHES)</script>
+    <script type="speculationrules" @nonce>@json($specRules, JSON_UNESCAPED_SLASHES)</script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @include('site._seo', [

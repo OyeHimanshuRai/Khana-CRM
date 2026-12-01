@@ -75,7 +75,7 @@
                             @allows('inventory.price_lists.delete')
                                 <form method="POST" action="{{ route('admin.price-lists.destroy', $list) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete “{{ $list->name }}”? Prices go back to normal immediately.')">
+                                      data-confirm="Delete “{{ $list->name }}”? Prices go back to normal immediately.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Delete">

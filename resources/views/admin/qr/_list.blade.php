@@ -62,9 +62,9 @@
                             @allows('dining.qr.create')
                                 <form method="POST" action="{{ route('admin.qr.regenerate', $table) }}"
                                       data-ajax data-refresh-list style="display:inline"
-                                      onsubmit="return confirm('{{ $table->activeQr
+                                      data-confirm="{{ $table->activeQr
                                           ? 'Give table “'.$table->name.'” a new QR code? Every sticker already on that table stops working immediately.'
-                                          : 'Issue a QR code for table “'.$table->name.'”?' }}')">
+                                          : 'Issue a QR code for table “'.$table->name.'”?' }}">
                                     @csrf
                                     <button type="submit" class="btn btn-icon"
                                             title="{{ $table->activeQr ? 'Regenerate — invalidates the printed sticker' : 'Issue a code' }}"
@@ -78,7 +78,7 @@
                                 @allows('dining.qr.delete')
                                     <form method="POST" action="{{ route('admin.qr.revoke', $table) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Withdraw the QR code for table “{{ $table->name }}”? That table can then take no QR orders until a new code is issued.')">
+                                          data-confirm="Withdraw the QR code for table “{{ $table->name }}”? That table can then take no QR orders until a new code is issued.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

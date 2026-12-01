@@ -125,7 +125,7 @@
                             <form method="POST" action="{{ route('admin.tenants.status', $tenant) }}"
                                   data-ajax data-refresh-list style="display:inline"
                                   @if ($tenant->is_active)
-                                      onsubmit="return confirm('Suspend “{{ $tenant->name }}”? Its staff will be signed out and unable to trade. Every record is kept.')"
+                                      data-confirm="Suspend “{{ $tenant->name }}”? Its staff will be signed out and unable to trade. Every record is kept."
                                   @endif>
                                 @csrf
                                 @method('PUT')
@@ -204,7 +204,7 @@
 
                             @if ($canCreate && $tenant->is_active && auth()->user()->isSuperAdmin() && ! session(\App\Http\Controllers\Admin\ImpersonationController::SESSION_KEY))
                                 <form method="POST" action="{{ route('admin.tenants.impersonate', $tenant) }}"
-                                      onsubmit="return confirm('Sign in as the owner of “{{ $tenant->name }}”? You can exit any time from the top banner.')">
+                                      data-confirm="Sign in as the owner of “{{ $tenant->name }}”? You can exit any time from the top banner.">
                                     @csrf
                                     <button type="submit" class="btn btn-icon" title="Login as owner"
                                             aria-label="Login as owner of {{ $tenant->name }}">
@@ -217,7 +217,7 @@
                                 @allows('settings.tenants.delete')
                                     <form method="POST" action="{{ route('admin.tenants.destroy', $tenant) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Remove “{{ $tenant->name }}”? Suspending it is almost always the right answer instead — that keeps the business able to come back.')">
+                                          data-confirm="Remove “{{ $tenant->name }}”? Suspending it is almost always the right answer instead — that keeps the business able to come back.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

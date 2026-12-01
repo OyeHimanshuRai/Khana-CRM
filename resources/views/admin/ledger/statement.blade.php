@@ -145,9 +145,10 @@
 </div>
 
 <div class="doc-actions no-print">
-    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" data-print>Print</button>
     <a href="{{ route('admin.ledger.index', ['customer' => $customer->id]) }}">Back to the ledger</a>
 </div>
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

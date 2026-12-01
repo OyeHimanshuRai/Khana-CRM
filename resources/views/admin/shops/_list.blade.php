@@ -126,7 +126,7 @@
                             @allows('settings.shops.delete')
                                 <form method="POST" action="{{ route('admin.shops.destroy', $shop) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Remove “{{ $shop->name }}”? Its invoices, payments and stock history are kept, but nobody will be able to work in it.')">
+                                      data-confirm="Remove “{{ $shop->name }}”? Its invoices, payments and stock history are kept, but nobody will be able to work in it.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger"

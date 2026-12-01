@@ -85,7 +85,7 @@
                             @allows('support.tickets.delete')
                                 <form method="POST" action="{{ route('admin.support.destroy', $ticket) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete {{ $ticket->reference }} and its whole thread? Closing it keeps the history instead.')">
+                                      data-confirm="Delete {{ $ticket->reference }} and its whole thread? Closing it keeps the history instead.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Delete">

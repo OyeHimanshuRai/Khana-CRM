@@ -299,7 +299,7 @@
 
 {{-- Not printed: a toolbar for the person looking at it on screen. --}}
 <div class="doc-actions no-print">
-    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" data-print>Print</button>
     @foreach (['receipt' => '80mm receipt', 'receipt58' => '58mm receipt', 'a4' => 'A4 invoice'] as $key => $label)
         @if ($key !== $format)
             <a href="{{ route('admin.invoices.print', [$invoice, 'format' => $key]) }}">{{ $label }}</a>
@@ -308,5 +308,6 @@
     <a href="{{ route('admin.invoices.show', $invoice) }}">Back to the invoice</a>
 </div>
 
+<script src="{{ asset('assets/js/page-actions.js') }}?v={{ filemtime(public_path('assets/js/page-actions.js')) }}"></script>
 </body>
 </html>

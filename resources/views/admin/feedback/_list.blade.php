@@ -78,7 +78,7 @@
                             @allows('crm.feedback.delete')
                                 <form method="POST" action="{{ route('admin.feedback.destroy', $item) }}"
                                       data-ajax data-refresh-list
-                                      onsubmit="return confirm('Delete this feedback? What a guest said is not usually something to remove.')">
+                                      data-confirm="Delete this feedback? What a guest said is not usually something to remove.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-icon is-danger" aria-label="Delete">

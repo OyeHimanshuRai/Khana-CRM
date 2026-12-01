@@ -183,7 +183,7 @@
         @elseif ($subscription)
             <form method="POST" action="{{ route('admin.subscriptions.cancel', $tenant) }}"
                   data-ajax data-close-modal data-refresh-list style="display:inline"
-                  onsubmit="return confirm('Cancel the subscription for “{{ $tenant->name }}”? They keep working until the term they have already paid for runs out.')">
+                  data-confirm="Cancel the subscription for “{{ $tenant->name }}”? They keep working until the term they have already paid for runs out.">
                 @csrf
                 @method('PUT')
                 <button type="submit" class="btn is-danger">Cancel subscription</button>
@@ -221,7 +221,7 @@
         @elseif (! $tenant->isSuspended())
             <form method="POST" action="{{ route('admin.subscriptions.suspend', $tenant) }}"
                   data-ajax data-close-modal data-refresh-list style="display:inline"
-                  onsubmit="var r = prompt('Why is {{ addslashes($tenant->name) }} being suspended?'); if (!r) { return false; } this.querySelector('[name=reason]').value = r; return true;">
+                  data-prompt-reason="Why is {{ $tenant->name }} being suspended?">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="reason" value="">

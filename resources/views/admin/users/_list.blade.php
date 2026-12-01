@@ -11,7 +11,7 @@
         <span><strong data-bulk-count>0</strong> selected</span>
 
         <form method="POST" action="{{ route('admin.users.bulk-destroy') }}" class="bulk-bar-form"
-              onsubmit="return confirm('Delete the selected users? This cannot be undone.')">
+              data-confirm="Delete the selected users? This cannot be undone.">
             @csrf
             @method('DELETE')
             {{-- Filled by app.js from the ticked rows. --}}
@@ -189,9 +189,9 @@
 
                                             <form method="POST" action="{{ route('admin.users.status', $user) }}"
                                                   data-ajax data-ajax-reload
-                                                  onsubmit="return confirm('{{ $user->is_active
+                                                  data-confirm="{{ $user->is_active
                                                       ? 'Deactivate '.$user->name.'? They will be signed out of every device and cannot sign in again until reactivated.'
-                                                      : 'Reactivate '.$user->name.'? They will be able to sign in again.' }}')">
+                                                      : 'Reactivate '.$user->name.'? They will be able to sign in again.' }}">
                                                 @csrf
                                                 @method('PUT')
                                                 <button type="submit" class="dropdown-item {{ $user->is_active ? 'is-danger' : '' }}">
@@ -206,7 +206,7 @@
                                         @if ($user->active_sessions_count > 0)
                                             <form method="POST" action="{{ route('admin.users.sessions.destroy-all', $user) }}"
                                                   data-ajax data-ajax-reload
-                                                  onsubmit="return confirm('Sign {{ $user->name }} out of all {{ $user->active_sessions_count }} device(s)?')">
+                                                  data-confirm="Sign {{ $user->name }} out of all {{ $user->active_sessions_count }} device(s)?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="dropdown-item">
@@ -221,7 +221,7 @@
                                             <div class="dropdown-divider"></div>
 
                                             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                                                  onsubmit="return confirm('Delete {{ $user->name }}? This cannot be undone.')">
+                                                  data-confirm="Delete {{ $user->name }}? This cannot be undone.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="dropdown-item is-danger">

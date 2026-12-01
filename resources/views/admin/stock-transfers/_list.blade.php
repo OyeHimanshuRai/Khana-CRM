@@ -79,7 +79,7 @@
                                     <form method="POST"
                                           action="{{ route('admin.stock-transfers.destroy', $transfer) }}"
                                           data-ajax data-refresh-list
-                                          onsubmit="return confirm('Delete {{ $transfer->reference }}? Nothing has moved yet.')">
+                                          data-confirm="Delete {{ $transfer->reference }}? Nothing has moved yet.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-icon is-danger"

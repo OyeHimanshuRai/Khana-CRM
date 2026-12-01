@@ -14,7 +14,7 @@
         <div class="card-body" style="max-width:760px">{!! $html !!}</div>
     </div>
 
-    <script>
+    <script @nonce>
         document.querySelectorAll('[data-fragment-page] [data-modal-close]').forEach(function (b) {
             b.addEventListener('click', function (e) { e.preventDefault(); location.href = @json($backUrl); });
         });
