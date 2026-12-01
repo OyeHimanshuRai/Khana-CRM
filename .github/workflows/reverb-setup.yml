@@ -17,12 +17,8 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
           script: |
-            echo "== who"; id -un; (sudo -n true 2>/dev/null && echo "sudo without password: yes") || echo "sudo without password: NO"
-            echo "== caddy"; command -v caddy; caddy version 2>/dev/null | head -1; systemctl cat caddy 2>/dev/null | grep -E "^(ExecStart|ExecReload|User)" | cut -c1-200
-            CF=/etc/caddy/Caddyfile; ls -l $CF 2>/dev/null; ls /etc/caddy/ 2>/dev/null
-            echo "== site addresses in the Caddyfile (names only)"; grep -n -E "^[A-Za-z0-9\*\.\-:,\ ]+\{\s*$" $CF 2>/dev/null | cut -c1-120
-            echo "== the restroone.tech block"; awk '/^[^ \t#].*restroone\.tech.*\{/{p=1} p{print} p&&/^\}/{exit}' $CF 2>/dev/null | grep -v -i -E "password|token|secret|key|hash" | head -60
-            echo "== import lines"; grep -n "^import" $CF 2>/dev/null
-            echo "== does anything already answer /app/ or /apps/ on the site"; curl -s -o /dev/null -w "app/test: %{http_code}\n" https://restroone.tech/app/test
-            echo "== laravel: reverb package config present"; cd ${{ secrets.VPS_PROJECT_PATH }} && ls config | grep -i -E "reverb|broadcast"; php artisan list 2>/dev/null | grep -E "reverb:"
+            echo "== sites"; ls -l /etc/caddy/sites/ | awk '{print $1, $NF}'
+            F=$(grep -l "restroone.tech" /etc/caddy/sites/*.caddy | head -3); echo "files mentioning restroone.tech: $F"
+            for f in $F; do echo "--- $f"; grep -v -i -E "password|token|secret|key|hash" "$f" | head -70; done
+            echo "== is /etc/caddy/sites writable by deploy user without sudo?"; [ -w /etc/caddy/sites ] && echo yes || echo "no (sudo needed)"
             echo "== done (nothing was changed)"
