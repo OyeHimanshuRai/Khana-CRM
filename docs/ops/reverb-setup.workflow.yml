@@ -1,0 +1,138 @@
+name: Reverb setup (temporary, manual)
+
+# Temporary: puts the live-kitchen socket server (Reverb) on the server, then this file is removed.
+#   dry-run  prints exactly what would change and checks the web server config; changes NOTHING.
+#   apply    backs up, installs the Reverb service, adds a websocket route to THIS site's own Caddy file
+#            (/etc/caddy/sites/restroone.caddy - no other site's file is touched), validates, reloads, then smoke-tests.
+#            Any failed step puts everything back by itself.
+#   rollback puts the backups back and removes the service.
+# Secrets are generated on the server and never printed (the logs of this repository are public).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run, apply or rollback'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options: [dry-run, apply, rollback]
+
+jobs:
+  reverb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1.0.3
+        env:
+          MODE: ${{ inputs.mode }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          envs: MODE
+          script: |
+            set -u
+            APP=${{ secrets.VPS_PROJECT_PATH }}
+            SITE=/etc/caddy/sites/restroone.caddy
+            BK=/etc/caddy/backups
+            UNIT=/etc/systemd/system/restroone-reverb.service
+            cd "$APP"
+            echo "mode: $MODE"
+
+            envget() { grep -E "^$1=" .env | head -1 | cut -d= -f2-; }
+            envset() { # envset KEY VALUE  (never echoes the value)
+              if grep -qE "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi
+            }
+            fix_cache() { php artisan config:cache >/dev/null 2>&1; chown -R www-data:www-data bootstrap/cache 2>/dev/null || sudo chown -R www-data:www-data bootstrap/cache; php artisan queue:restart >/dev/null 2>&1; }
+
+            write_unit() {
+              sudo tee $UNIT >/dev/null <<UNITEOF
+            [Unit]
+            Description=RestroOne live updates (Reverb websocket server)
+            After=network.target redis-server.service
+
+            [Service]
+            User=www-data
+            WorkingDirectory=$APP
+            ExecStart=/usr/bin/php $APP/artisan reverb:start --host=127.0.0.1 --port=8080
+            Restart=always
+            RestartSec=5
+            LimitNOFILE=10000
+            MemoryMax=300M
+            Nice=5
+
+            [Install]
+            WantedBy=multi-user.target
+            UNITEOF
+            }
+
+            new_site() { # the site file with the websocket route added after the "encode" line, if not there yet
+              if grep -q "reverse_proxy @reverb" "$1"; then cat "$1"; else
+                awk '{print} !done && /^[ \t]*encode /{print "\t@reverb path /app/* /apps/*"; print "\treverse_proxy @reverb 127.0.0.1:8080"; done=1}' "$1"; fi
+            }
+
+            validate_site() { # validate the whole Caddy config with $1 standing in for the site file, touching nothing live
+              T=$(mktemp -d); mkdir -p $T/sites; sudo cp /etc/caddy/sites/*.caddy $T/sites/; sudo cp "$1" $T/sites/restroone.caddy
+              sed "s|/etc/caddy/sites|$T/sites|" /etc/caddy/Caddyfile > $T/Caddyfile
+              caddy validate --config $T/Caddyfile --adapter caddyfile 2>&1 | tail -4; rc=${PIPESTATUS[0]}; rm -rf $T; return $rc
+            }
+
+            rollback() {
+              set +e; echo "!! something failed; what the Reverb service says:"; journalctl -u restroone-reverb -n 8 --no-pager 2>/dev/null | cut -c1-220 | sed 's/key=[^ ]*/key=***/'
+              echo "!! putting everything back"
+              L=$(ls -1t $BK/restroone.caddy.* 2>/dev/null | head -1); [ -n "$L" ] && sudo cp "$L" $SITE && sudo systemctl reload caddy
+              E=$(ls -1t .env.bak-reverb-* 2>/dev/null | head -1); [ -n "$E" ] && cp -p "$E" .env && fix_cache
+              sudo systemctl disable --now restroone-reverb 2>/dev/null; sudo rm -f $UNIT; sudo systemctl daemon-reload
+              echo "!! rolled back; the site is as it was"
+            }
+
+            if [ "$MODE" = "rollback" ]; then rollback; curl -s -o /dev/null -w "site: %{http_code}\n" https://restroone.tech/login; exit 0; fi
+
+            echo "== facts"; id -un >/dev/null; [ -w .env ] && echo ".env writable: yes" || echo ".env writable: NO"
+            echo "BROADCAST_CONNECTION now: $(envget BROADCAST_CONNECTION)"; echo "REVERB_APP_KEY now: $( [ -n "$(envget REVERB_APP_KEY)" ] && echo set || echo empty)"
+            echo "== caddy route that would be added"; new_site $SITE | diff <(cat $SITE) - | sed 's/^/  /' || true
+            echo "== caddy validate with that change (nothing live is touched)"; new_site $SITE > /tmp/restroone.candidate; validate_site /tmp/restroone.candidate; VR=$?; echo "validate exit: $VR"; rm -f /tmp/restroone.candidate
+            echo "== service that would be installed"; echo "restroone-reverb: php artisan reverb:start on 127.0.0.1:8080, user www-data, MemoryMax=300M"
+            echo "== env keys that would be set (values never shown)"; echo "BROADCAST_CONNECTION=reverb REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET (generated if empty) REVERB_HOST=restroone.tech REVERB_PORT=443 REVERB_SCHEME=https REVERB_SERVER_HOST=127.0.0.1 REVERB_SERVER_PORT=8080"
+            if [ "$MODE" = "dry-run" ]; then echo "== dry-run done: NOTHING was changed"; [ "$VR" = 0 ] || exit 1; exit 0; fi
+
+            # ----------------------------------------------------------------------------- apply
+            [ "$VR" = 0 ] || { echo "Caddy would not accept the change; stopping before touching anything."; exit 1; }
+            TS=$(date +%Y%m%d%H%M%S)
+            sudo mkdir -p $BK && sudo cp -p $SITE $BK/restroone.caddy.$TS
+            cp -p .env .env.bak-reverb-$TS && chmod 600 .env.bak-reverb-$TS
+            echo "backups taken ($TS)"
+            trap 'rollback; exit 1' ERR
+            set -e
+
+            [ -n "$(envget REVERB_APP_ID)" ]     || envset REVERB_APP_ID "$(shuf -i 100000-999999 -n 1)"
+            [ -n "$(envget REVERB_APP_KEY)" ]    || envset REVERB_APP_KEY "$(openssl rand -hex 10)"
+            [ -n "$(envget REVERB_APP_SECRET)" ] || envset REVERB_APP_SECRET "$(openssl rand -hex 24)"
+            envset REVERB_HOST restroone.tech; envset REVERB_PORT 443; envset REVERB_SCHEME https
+            envset REVERB_SERVER_HOST 127.0.0.1; envset REVERB_SERVER_PORT 8080
+            echo "env keys written (values not shown)"
+            # The server runs on cached config, so the new keys must be cached BEFORE Reverb starts (BROADCAST is still null here).
+            fix_cache; echo "config recached with the Reverb keys"
+
+            write_unit; sudo systemctl daemon-reload; sudo systemctl enable --now restroone-reverb
+            sleep 3; systemctl is-active restroone-reverb; ss -ltn | grep -q "127.0.0.1:8080" && echo "reverb is listening on 127.0.0.1:8080"
+
+            new_site $SITE > /tmp/restroone.new; sudo cp /tmp/restroone.new $SITE; rm -f /tmp/restroone.new
+            sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -2
+            sudo systemctl reload caddy; sleep 3
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://restroone.tech/login); echo "site after reload: $code"; [ "$code" = 200 ]
+
+            # Last of all, the switch: from here the screens get live updates.
+            envset BROADCAST_CONNECTION reverb; fix_cache
+            sudo systemctl restart restroone-reverb; sleep 3
+            echo "config recached, workers and Reverb restarted"
+
+            KEY=$(envget REVERB_APP_KEY)
+            ws=$(curl -s --http1.1 --max-time 4 -o /dev/null -w "%{http_code}" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "https://restroone.tech/app/$KEY?protocol=7&client=js&version=8.0.0" || true)
+            echo "websocket handshake through the site: $ws (101 = good)"; [ "$ws" = 101 ]
+            php artisan tinker --execute='try { event(new App\Events\ShopBoardChanged((int) App\Models\Shop::query()->withoutGlobalScopes()->min("id"), "setup-check")); echo "publish: ok\n"; } catch (\Throwable $e) { echo "publish: FAILED ".get_class($e)."\n"; exit(1); }' 2>&1 | tail -2
+            sleep 2; journalctl -u restroone-reverb -n 3 --no-pager 2>/dev/null | cut -c1-160 | sed 's/key=[^ ]*/key=***/'
+            trap - ERR
+            curl -s -o /dev/null -w "final site check: %{http_code}\n" https://restroone.tech/login
+            echo "== reverb is live. rollback = run this workflow with mode=rollback"
