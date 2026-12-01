@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // MEDIA_URL puts every uploaded photo behind a CDN (https://media.example.com/storage) with no code
+            // change; left empty, files are served from this site as they always were.
+            'url' => rtrim(env('MEDIA_URL') ?: rtrim(env('APP_URL', 'http://localhost'), '/').'/storage', '/'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
