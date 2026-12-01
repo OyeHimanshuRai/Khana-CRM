@@ -129,7 +129,7 @@ jobs:
             echo "config recached, workers and Reverb restarted"
 
             KEY=$(envget REVERB_APP_KEY)
-            ws=$(curl -s --max-time 4 -o /dev/null -w "%{http_code}" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "https://restroone.tech/app/$KEY?protocol=7&client=js&version=8.0.0" || true)
+            ws=$(curl -s --http1.1 --max-time 4 -o /dev/null -w "%{http_code}" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "https://restroone.tech/app/$KEY?protocol=7&client=js&version=8.0.0" || true)
             echo "websocket handshake through the site: $ws (101 = good)"; [ "$ws" = 101 ]
             php artisan tinker --execute='try { event(new App\Events\ShopBoardChanged((int) App\Models\Shop::query()->withoutGlobalScopes()->min("id"), "setup-check")); echo "publish: ok\n"; } catch (\Throwable $e) { echo "publish: FAILED ".get_class($e)."\n"; exit(1); }' 2>&1 | tail -2
             sleep 2; journalctl -u restroone-reverb -n 3 --no-pager 2>/dev/null | cut -c1-160 | sed 's/key=[^ ]*/key=***/'
