@@ -369,6 +369,10 @@ Route::get('t/manifest.json', TableManifestController::class)->name('table.manif
 */
 Route::get('app.webmanifest', \App\Http\Controllers\StaffManifestController::class)->name('staff.manifest');
 Route::get('offline', fn () => response()->view('offline'))->name('offline');
+
+// The owner's phone app: a page that signs in through the API (/api/v1, routes/api.php) and draws the day.
+Route::get('owner-app', fn () => response()->view('owner.app')->header('Cache-Control', 'no-cache'))->name('owner.app');
+Route::get('owner-app.webmanifest', \App\Http\Controllers\OwnerManifestController::class)->name('owner.manifest');
 // Vouches for the Android apps (mobile/) so Chrome hides its address bar inside them - see config/mobile.php.
 Route::get('.well-known/assetlinks.json', function () {
     return response()->json(collect(config('mobile.packages'))->map(fn (string $package) => [
