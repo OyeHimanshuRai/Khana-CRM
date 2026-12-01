@@ -3,11 +3,12 @@ plugins {
 }
 
 /*
- * One Android app, two products, both a Trusted Web Activity: Chrome itself, full screen, showing the live
+ * One Android app, three products, all a Trusted Web Activity: Chrome itself, full screen, showing the live
  * site. Because it IS Chrome, everything the website does works as it does there - sign-in, the kitchen
  * board, Web Push - and a change to the site reaches the phone without a new release.
  *
  *   staff     the back office on a phone: opens on the person's own screen (cook -> kitchen, captain -> tables)
+ *   owner     the owner's phone app: sales, kitchen, tables and alerts (/owner-app)
  *   jaipur    a restaurant's own customer app: its storefront, ordering, table booking, orders
  *
  * Another restaurant's customer app is one more flavor below (its slug, its name, its package id).
@@ -32,6 +33,12 @@ android {
             applicationId 'tech.restroone.staff'
             resValue 'string', 'app_name', 'RestroOne Staff'
             manifestPlaceholders = [launchUrl: 'https://restroone.tech/app?source=twa']
+        }
+        owner {
+            dimension 'app'
+            applicationId 'tech.restroone.owner'
+            resValue 'string', 'app_name', 'RestroOne Owner'
+            manifestPlaceholders = [launchUrl: 'https://restroone.tech/owner-app?source=twa']
         }
         jaipur {
             dimension 'app'

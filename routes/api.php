@@ -81,6 +81,8 @@ Route::middleware(['auth:sanctum', 'api.user', 'throttle:api', 'tenant.active', 
         Route::post('alerts/{alert}/read', [OwnerController::class, 'readAlert'])->whereNumber('alert')->middleware('api.user:alerts:read')->name('api.owner.alerts.read');
         Route::get('staff', [OwnerController::class, 'staff'])->middleware('api.user:staff:read')->name('api.owner.staff');
         Route::post('devices', [OwnerController::class, 'registerDevice'])->middleware('api.user:alerts:read')->name('api.owner.devices.store');
+        Route::post('devices/webpush', [OwnerController::class, 'registerWebPush'])->middleware('api.user:alerts:read')->name('api.owner.webpush.store');
+        Route::delete('devices/webpush', [OwnerController::class, 'unregisterWebPush'])->middleware('api.user:alerts:read')->name('api.owner.webpush.destroy');
         Route::delete('devices', [OwnerController::class, 'unregisterDevice'])->middleware('api.user:alerts:read')->name('api.owner.devices.destroy');
     });
 

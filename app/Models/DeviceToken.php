@@ -17,6 +17,9 @@ class DeviceToken extends Model
 {
     use BelongsToShop;
 
+    /** The label the owner's phone app registers under, so its notifications open the app. */
+    public const OWNER_APP_LABEL = 'Owner app';
+
     public const WEB_PUSH = 'web_push';
 
     /**

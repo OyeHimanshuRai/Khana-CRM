@@ -69,8 +69,12 @@ class AlertPushService
                     continue;
                 }
 
-                $sent += $this->webPush->send($group->where('kind', DeviceToken::WEB_PUSH)->values(), $title, $body, $url)
-                    + $this->fcm->send($group->where('kind', DeviceToken::FCM)->values(), $title, $body, $url, $data);
+                // A phone running the owner's app opens the app's alerts tab; every other device opens the website's screen.
+                [$ownerApp, $others] = $group->partition(fn (DeviceToken $device) => $device->label === DeviceToken::OWNER_APP_LABEL && $device->kind === DeviceToken::WEB_PUSH);
+
+                $sent += $this->webPush->send($ownerApp->values(), $title, $body, url('/owner-app').'#alerts')
+                    + $this->webPush->send($others->where('kind', DeviceToken::WEB_PUSH)->values(), $title, $body, $url)
+                    + $this->fcm->send($others->where('kind', DeviceToken::FCM)->values(), $title, $body, $url, $data);
             }
 
             return $sent;

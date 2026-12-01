@@ -304,4 +304,78 @@ class OwnerApiTest extends TestCase
             $this->getJson('/api/v1/owner/'.$route)->assertUnauthorized();
         }
     }
+
+    /* ---------------------------------------------------------- web push */
+
+    public function test_a_phone_registers_for_web_push_under_the_owner_app_label(): void
+    {
+        $owner = $this->person($this->allRights());
+        $headers = $this->bearer();
+        $body = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/owner1', 'keys' => ['p256dh' => 'BPublicKeyPublicKey', 'auth' => 'authsecret']];
+
+        $this->postJson('/api/v1/owner/devices/webpush', $body, $headers)->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/owner/devices/webpush', $body, $headers)->assertOk();
+
+        $row = \App\Models\DeviceToken::query()->withoutGlobalScopes()->where('user_id', $owner->id)->sole();
+        $this->assertSame(\App\Models\DeviceToken::WEB_PUSH, $row->kind);
+        $this->assertSame(\App\Models\DeviceToken::OWNER_APP_LABEL, $row->label);
+
+        // An insecure endpoint is refused, and only the person's own row can be removed.
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/owner/devices/webpush', ['endpoint' => 'http://insecure.test/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']], $headers)->assertStatus(422);
+
+        $other = $this->person($this->allRights(), 'other2@app.test');
+        \App\Models\DeviceToken::query()->withoutGlobalScopes()->create([
+            'shop_id' => $this->shop()->id, 'user_id' => $other->id, 'kind' => \App\Models\DeviceToken::WEB_PUSH,
+            'endpoint' => 'https://push.example.test/theirs', 'endpoint_hash' => \App\Models\DeviceToken::hashFor('https://push.example.test/theirs'), 'p256dh' => 'p', 'auth' => 'a',
+        ]);
+        $this->app['auth']->forgetGuards();
+        $this->deleteJson('/api/v1/owner/devices/webpush', ['endpoint' => 'https://push.example.test/theirs'], $headers)->assertOk();
+        $this->assertSame(1, \App\Models\DeviceToken::query()->withoutGlobalScopes()->where('user_id', $other->id)->count());
+
+        $this->app['auth']->forgetGuards();
+        $this->deleteJson('/api/v1/owner/devices/webpush', ['endpoint' => $body['endpoint']], $headers)->assertOk();
+        $this->assertSame(0, \App\Models\DeviceToken::query()->withoutGlobalScopes()->where('user_id', $owner->id)->count());
+    }
+
+    public function test_an_alert_opens_the_app_on_a_phone_running_it_and_the_website_everywhere_else(): void
+    {
+        $owner = $this->person($this->allRights());
+        $make = fn (string $endpoint, ?string $label) => \App\Models\DeviceToken::query()->withoutGlobalScopes()->create([
+            'shop_id' => $this->shop()->id, 'user_id' => $owner->id, 'kind' => \App\Models\DeviceToken::WEB_PUSH,
+            'endpoint' => $endpoint, 'endpoint_hash' => \App\Models\DeviceToken::hashFor($endpoint), 'p256dh' => 'p', 'auth' => 'a', 'label' => $label,
+        ]);
+        $make('https://push.example.test/app', \App\Models\DeviceToken::OWNER_APP_LABEL);
+        $make('https://push.example.test/browser', 'Dashboard');
+
+        $sent = [];
+        $fake = new class($sent) extends \App\Services\PushService {
+            public function __construct(public array &$sent) {}
+
+            public function isEnabled(): bool { return true; }
+
+            public function send(\Illuminate\Support\Collection $devices, string $title, string $body, ?string $url = null): int
+            {
+                foreach ($devices as $device) { $this->sent[$device->endpoint] = $url; }
+
+                return $devices->count();
+            }
+        };
+
+        $alert = app(AlertService::class)->raise($this->shop(), Alert::LOW_STOCK, 'Paneer is low', 'push:1');
+        (new \App\Services\AlertPushService($fake, app(\App\Services\FcmService::class)))->push($alert->load('shop'));
+
+        $this->assertStringEndsWith('/owner-app#alerts', $sent['https://push.example.test/app']);
+        $this->assertStringNotContainsString('/owner-app', $sent['https://push.example.test/browser']);
+    }
+
+    public function test_the_app_page_offers_push_only_when_the_server_has_a_key(): void
+    {
+        config(['push.enabled' => false]);
+        $this->get('/owner-app')->assertOk()->assertDontSee('data-push-key', false);
+
+        config(['push.enabled' => true, 'push.vapid.public_key' => 'BPublicKeyForTest', 'push.vapid.private_key' => 'private']);
+        $this->get('/owner-app')->assertOk()->assertSee('data-push-key="BPublicKeyForTest"', false);
+    }
 }

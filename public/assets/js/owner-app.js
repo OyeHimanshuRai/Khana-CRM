@@ -111,6 +111,78 @@
         return (b && b.message) || 'Something went wrong. Please try again.';
     }
 
+    /* ------------------------------------------------------------ web push */
+
+    /*
+     | Alerts with the app closed. The phone's browser (the installed Android app is Chrome) subscribes to the
+     | server's Web Push key and the server remembers it against this person (POST /owner/devices/webpush).
+     | Only ever asked for by a tap on the button in the Alerts tab - a permission prompt nobody expected is the
+     | one people tap Block on. Once allowed, the subscription is refreshed quietly each time the app opens.
+     */
+    var PUSH_KEY = root.getAttribute('data-push-key');
+
+    function pushSupported() {
+        return !!(PUSH_KEY && 'serviceWorker' in window.navigator && 'PushManager' in window && 'Notification' in window);
+    }
+
+    function toKey(base64) {
+        var padding = '='.repeat((4 - (base64.length % 4)) % 4);
+        var raw = window.atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+        var out = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) { out[i] = raw.charCodeAt(i); }
+        return out;
+    }
+
+    function subscribePush() {
+        return window.navigator.serviceWorker.ready.then(function (reg) {
+            return reg.pushManager.getSubscription().then(function (existing) {
+                return existing || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(PUSH_KEY) });
+            });
+        }).then(function (sub) {
+            var json = sub.toJSON();
+            return api('POST', '/owner/devices/webpush', { endpoint: json.endpoint, keys: json.keys });
+        });
+    }
+
+    function forgetPush() {
+        if (!pushSupported()) { return Promise.resolve(); }
+        return window.navigator.serviceWorker.ready.then(function (reg) {
+            return reg.pushManager.getSubscription();
+        }).then(function (sub) {
+            return sub ? api('DELETE', '/owner/devices/webpush', { endpoint: sub.endpoint }) : null;
+        }).catch(function () { /* signing out must never wait on this */ });
+    }
+
+    function isIos() { return /iphone|ipad|ipod/i.test(window.navigator.userAgent); }
+    function installed() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+
+    /** The card at the top of the Alerts tab, shown only while there is something to offer or explain. */
+    function pushCard() {
+        if (!pushSupported() || !can('alerts:read')) { return null; }
+
+        if (Notification.permission === 'denied') {
+            return h('section', { 'class': 'oa-card' }, [h('h2', { text: 'Phone alerts are blocked' }), h('div', { 'class': 'oa-sub', text: 'Allow notifications for this app in your phone settings to get alerts with the app closed.' })]);
+        }
+
+        if (Notification.permission === 'granted') { return null; }
+
+        // An iPhone can only be asked once the app is on the Home Screen.
+        if (isIos() && !installed()) {
+            return h('section', { 'class': 'oa-card' }, [h('h2', { text: 'Get alerts on this phone' }), h('div', { 'class': 'oa-sub', text: 'Tap Share, then Add to Home Screen, and open the app from there to turn alerts on.' })]);
+        }
+
+        var note = h('div', { 'class': 'oa-sub', text: 'A buzz for new orders, low stock and anything that needs you - even when the app is closed.' });
+        var button = h('button', { 'class': 'oa-btn', type: 'button', text: 'Turn on alerts', onclick: function () {
+            button.disabled = true;
+            Notification.requestPermission().then(function (permission) {
+                if (permission !== 'granted') { renderAlerts(); return; }
+                return subscribePush().then(renderAlerts);
+            }).catch(function () { button.disabled = false; note.textContent = 'Could not turn alerts on. Please try again.'; });
+        } });
+
+        return h('section', { 'class': 'oa-card', style: 'display:grid;gap:10px' }, [h('h2', { text: 'Get alerts on this phone' }), note, button]);
+    }
+
     /* -------------------------------------------------------------- login */
 
     function showLogin(message) {
@@ -323,9 +395,11 @@
         api('GET', '/owner/alerts?limit=40').then(function (d) {
             badge(d.unread || 0);
 
-            if (!d.items.length) { swap([h('p', { 'class': 'oa-center', text: 'No notifications.' })]); return; }
+            var card = pushCard();
 
-            swap(d.items.map(function (a) {
+            if (!d.items.length) { swap([card, h('p', { 'class': 'oa-center', text: 'No notifications.' })]); return; }
+
+            swap([card].concat(d.items.map(function (a) {
                 var node = h('button', { 'class': 'oa-alert', type: 'button', 'data-level': a.level || 'info', onclick: function () { dismiss(a, node); } }, [
                     h('b', { text: a.title }),
                     a.body ? h('span', { text: a.body }) : null,
@@ -333,7 +407,7 @@
                 ]);
                 if (a.read) { node.setAttribute('data-read', ''); }
                 return node;
-            }));
+            })));
         }).catch(fail);
     }
 
@@ -364,7 +438,8 @@
 
     function signOut() {
         var done = function () { save(null); stopRefresh(); showLogin(''); };
-        api('POST', '/auth/logout').then(done, done);
+        // This phone stops getting this person's alerts before its token goes.
+        forgetPush().then(function () { return api('POST', '/auth/logout'); }).then(done, done);
     }
 
     function stopRefresh() { window.clearInterval(refreshTimer); refreshTimer = null; }
@@ -385,6 +460,10 @@
         showShell();
         route();
         startRefresh();
+
+        if (pushSupported() && can('alerts:read') && Notification.permission === 'granted') {
+            subscribePush().catch(function () { /* the Alerts tab still polls */ });
+        }
     }
 
     window.addEventListener('hashchange', route);

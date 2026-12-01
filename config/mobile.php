@@ -23,6 +23,7 @@
 return [
     'packages' => [
         'tech.restroone.staff',
+        'tech.restroone.owner',
         'tech.restroone.jaipur',
     ],
 

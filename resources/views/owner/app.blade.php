@@ -16,7 +16,8 @@
 </head>
 <body>
     {{-- Everything inside #app is drawn by owner-app.js from the API (/api/v1). Without JavaScript there is nothing to show. --}}
-    <div id="app" data-api="{{ url('/api/v1') }}" data-sign-in="{{ route('login') }}">
+    <div id="app" data-api="{{ url('/api/v1') }}" data-sign-in="{{ route('login') }}"
+         @if (app(\App\Services\PushService::class)->isEnabled()) data-push-key="{{ config('push.vapid.public_key') }}" @endif>
         <noscript><p class="oa-center">This app needs JavaScript.</p></noscript>
     </div>
     <script src="{{ asset('assets/js/owner-app.js') }}?v={{ filemtime(public_path('assets/js/owner-app.js')) }}"></script>

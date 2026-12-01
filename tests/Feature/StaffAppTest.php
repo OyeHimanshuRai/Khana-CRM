@@ -219,7 +219,7 @@ class StaffAppTest extends TestCase
         $response = $this->get('/.well-known/assetlinks.json')->assertOk();
 
         $links = $response->json();
-        $this->assertSame(['tech.restroone.staff', 'tech.restroone.jaipur'], collect($links)->pluck('target.package_name')->all());
+        $this->assertSame(['tech.restroone.staff', 'tech.restroone.owner', 'tech.restroone.jaipur'], collect($links)->pluck('target.package_name')->all());
         $this->assertSame('android_app', $links[0]['target']['namespace']);
         $this->assertSame(['delegate_permission/common.handle_all_urls'], $links[0]['relation']);
         $this->assertNotEmpty($links[0]['target']['sha256_cert_fingerprints']);

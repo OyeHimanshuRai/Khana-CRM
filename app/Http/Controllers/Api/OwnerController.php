@@ -250,6 +250,56 @@ class OwnerController extends Controller
         return response()->json(['data' => ['registered' => true]]);
     }
 
+    /**
+     * Register this phone for Web Push - the way the installed Android app (a Trusted Web Activity, so Chrome)
+     * and the home-screen app get an alert with the app closed. Labelled "Owner app", so the notification opens
+     * the app's own alerts tab instead of the website's bell (App\Services\AlertPushService).
+     */
+    public function registerWebPush(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'endpoint' => ['required', 'url:https', 'max:1000'],
+            'keys.p256dh' => ['required', 'string', 'max:200'],
+            'keys.auth' => ['required', 'string', 'max:100'],
+        ]);
+
+        $user = $request->user();
+        $shopId = CurrentShop::id() ?? $user->current_shop_id ?? CurrentShop::accessibleIds()[0] ?? null;
+
+        if ($shopId === null) {
+            return response()->json(['message' => 'No branch to attach this phone to.'], 422);
+        }
+
+        DeviceToken::query()->withoutGlobalScopes()->updateOrCreate(
+            ['endpoint_hash' => DeviceToken::hashFor($data['endpoint'])],
+            [
+                'shop_id' => $shopId,
+                'user_id' => $user->id,
+                'kind' => DeviceToken::WEB_PUSH,
+                'endpoint' => $data['endpoint'],
+                'p256dh' => $data['keys']['p256dh'],
+                'auth' => $data['keys']['auth'],
+                'label' => DeviceToken::OWNER_APP_LABEL,
+                'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
+                'last_used_at' => now(),
+            ],
+        );
+
+        return response()->json(['data' => ['registered' => true]]);
+    }
+
+    public function unregisterWebPush(Request $request): JsonResponse
+    {
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:1000']]);
+
+        DeviceToken::query()->withoutGlobalScopes()
+            ->where('endpoint_hash', DeviceToken::hashFor($data['endpoint']))
+            ->where('user_id', $request->user()->id)
+            ->delete();
+
+        return response()->json(['data' => ['registered' => false]]);
+    }
+
     /** Stop notifying this phone. Only the signed-in person's own row can be removed. */
     public function unregisterDevice(Request $request): JsonResponse
     {

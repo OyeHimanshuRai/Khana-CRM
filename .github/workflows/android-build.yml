@@ -1,6 +1,6 @@
 name: Build the Android apps (manual)
 
-# Builds the two Android apps in mobile/ (staff and the restaurant's customer app) and attaches them to the run:
+# Builds the Android apps in mobile/ (staff, owner and the restaurant's customer app) and attaches them to the run:
 #   - a test APK of each, signed with the committed throwaway key: install it straight on a phone;
 #   - a Play Store bundle (.aab) of each, only when the signing key is stored as repository secrets
 #     (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD).
@@ -43,7 +43,7 @@ jobs:
           APP_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleStaffDebug assembleJaipurDebug
+          ./gradlew --no-daemon --stacktrace assembleStaffDebug assembleOwnerDebug assembleJaipurDebug
 
       - name: Store bundles (only if the signing key is stored)
         working-directory: mobile
@@ -58,7 +58,7 @@ jobs:
           if [ -z "$KEYSTORE_B64" ]; then echo "No release key stored - skipping the store bundles."; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           export RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
-          ./gradlew --no-daemon bundleStaffRelease bundleJaipurRelease
+          ./gradlew --no-daemon bundleStaffRelease bundleOwnerRelease bundleJaipurRelease
 
       - name: Fingerprint of the test key
         run: keytool -list -v -keystore mobile/debug.keystore -storepass android 2>/dev/null | grep "SHA256:" | head -1
@@ -79,5 +79,5 @@ jobs:
           gh release create "$TAG" mobile/app/build/outputs/apk/*/debug/*.apk \
             --title "RestroOne Android ${{ github.event.inputs.version }} (test build ${{ github.run_number }})" \
             --prerelease \
-            --notes "Test builds of the two apps. Open this page on an Android phone, download the APK you want and install it (allow installs from this source when asked). RestroOne Staff is for kitchen, captain and cashier; Jaipur Restaurant is the customer app. They show the live site, so they update with it."
+            --notes "Test builds of the apps. Open this page on an Android phone, download the APK you want and install it (allow installs from this source when asked). RestroOne Staff is for kitchen, captain and cashier; RestroOne Owner is for the restaurant owner (sales, tables, alerts); Jaipur Restaurant is the customer app. They show the live site, so they update with it."
           echo "Download page: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG"
