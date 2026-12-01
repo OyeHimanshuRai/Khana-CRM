@@ -60,7 +60,8 @@ class PaymentIntentService
      */
     public function open(Model $payable, float $amount, ?int $shopId = null): PaymentIntent
     {
-        $gateway = $this->gateways->gateway();
+        // The money goes through the account of the company that owns this branch - not whoever happens to be in context.
+        $gateway = $this->gateways->forShop($shopId ?? $payable->getAttribute('shop_id') ?? null);
 
         if (! $gateway->isConfigured()) {
             throw new RuntimeException('This outlet does not take online payment. Please pay at the counter.');
@@ -128,7 +129,8 @@ class PaymentIntentService
      */
     public function confirmFromBrowser(PaymentIntent $intent, array $payload): PaymentIntent
     {
-        $gateway = $this->gateways->gateway();
+        // Verified with the secret of the company the payment belongs to.
+        $gateway = $this->gateways->forIntent($intent);
 
         if (! $gateway->verify($intent, $payload)) {
             $this->fail($intent, 'The payment could not be verified.');
@@ -155,7 +157,23 @@ class PaymentIntentService
      */
     public function confirmFromWebhook(string $body, array $headers): ?PaymentIntent
     {
-        $parsed = $this->gateways->gateway()->parseWebhook($body, $headers);
+        /*
+         | Whose webhook is it? Each restaurant has its own Razorpay account and so its own webhook secret, and this
+         | one URL receives them all. The order id in the body names the payment attempt, which names the branch,
+         | which names the company - and THAT company's secret is what the signature is checked against. Reading the
+         | order id before verifying is safe: it only chooses which secret to check with, nothing is done until the
+         | signature matches, and one company's secret cannot sign for another's payment.
+         */
+        $claimed = json_decode($body, true);
+        $orderId = is_array($claimed) ? ($claimed['payload']['payment']['entity']['order_id'] ?? null) : null;
+
+        $known = is_string($orderId) && $orderId !== ''
+            ? PaymentIntent::allShops()->where('provider_order_id', $orderId)->latest('id')->first()
+            : null;
+
+        $gateway = $known !== null ? $this->gateways->forIntent($known) : $this->gateways->gateway();
+
+        $parsed = $gateway->parseWebhook($body, $headers);
 
         if ($parsed === null || ! $parsed['paid']) {
             return null;
@@ -417,7 +435,7 @@ class PaymentIntentService
         });
 
         try {
-            $result = $this->gateways->gateway()->refund($intent, $amount, $reason);
+            $result = $this->gateways->forIntent($intent)->refund($intent, $amount, $reason);
 
             $refund->forceFill([
                 'provider_refund_id' => $result['provider_refund_id'],

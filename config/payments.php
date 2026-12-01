@@ -51,6 +51,14 @@ return [
     'gateway' => env('PAYMENT_GATEWAY', 'offline'),
 
     /*
+    | A restaurant that has not saved its own online-payment settings (Settings > Online payments) takes money
+    | through the platform's gateway above - how it has always worked. Set PAYMENTS_PLATFORM_FALLBACK=false to end
+    | that: a restaurant without its own Razorpay keys then takes no online payment, so no guest's money ever lands
+    | in an account that is not the restaurant's own.
+    */
+    'platform_fallback' => (bool) env('PAYMENTS_PLATFORM_FALLBACK', true),
+
+    /*
     |--------------------------------------------------------------------------
     | Gateways
     |--------------------------------------------------------------------------

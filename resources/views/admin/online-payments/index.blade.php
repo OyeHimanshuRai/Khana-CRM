@@ -15,6 +15,11 @@
             <a class="btn btn-sm" href="{{ route('admin.online-payments.settlements') }}">
                 <x-icon name="chart" :size="15" /> Settlement
             </a>
+            @allows('settings.tenants.edit')
+                <a class="btn btn-sm" href="{{ route('admin.online-payments.settings') }}">
+                    <x-icon name="settings" :size="15" /> Razorpay account
+                </a>
+            @endallows
         </x-slot:actions>
     </x-page-header>
 

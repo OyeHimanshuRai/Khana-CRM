@@ -54,6 +54,38 @@ class RazorpayGateway implements PaymentGateway
         return filled($this->config['key'] ?? null) && filled($this->config['secret'] ?? null);
     }
 
+    /**
+     * Do these keys work? One cheap read-only call (the newest order) with the saved key and secret.
+     *
+     * Used by Settings > Online payments to say "Razorpay accepted these keys" instead of leaving the owner to find
+     * out from a guest's failed payment. Nothing is created or charged.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function ping(): array
+    {
+        if (! $this->isConfigured()) {
+            return ['ok' => false, 'message' => 'The key and secret are not both saved yet.'];
+        }
+
+        try {
+            $response = Http::withBasicAuth($this->config['key'], $this->config['secret'])
+                ->acceptJson()
+                ->timeout(10)
+                ->get($this->config['api'].'/orders', ['count' => 1]);
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => 'Could not reach Razorpay. Check the connection and try again.'];
+        }
+
+        if ($response->successful()) {
+            return ['ok' => true, 'message' => 'Razorpay accepted these keys.'];
+        }
+
+        return ['ok' => false, 'message' => $response->status() === 401
+            ? 'Razorpay did not accept this key and secret. Check both, and that they are from the same mode (test or live).'
+            : 'Razorpay answered with an error ('.$response->status().'). Try again in a moment.'];
+    }
+
     /* -------------------------------------------------------------- opening */
 
     /**

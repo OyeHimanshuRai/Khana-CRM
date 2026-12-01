@@ -182,6 +182,20 @@ Route::middleware('permission:finance.online_payments.view')->group(function () 
         ->name('online-payments.refund-form');
 });
 
+/*
+| A restaurant's own Razorpay account. The owner-level right to edit the company's own details (a Tenant Owner has
+| it, a manager does not); always the signed-in person's own company - see OnlinePaymentSettingsController.
+*/
+Route::middleware('permission:settings.tenants.edit')->group(function () {
+    Route::get('online-payments/settings', [\App\Http\Controllers\Admin\OnlinePaymentSettingsController::class, 'edit'])
+        ->name('online-payments.settings');
+    Route::put('online-payments/settings', [\App\Http\Controllers\Admin\OnlinePaymentSettingsController::class, 'update'])
+        ->name('online-payments.settings.update');
+    Route::post('online-payments/settings/verify', [\App\Http\Controllers\Admin\OnlinePaymentSettingsController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('online-payments.settings.verify');
+});
+
 Route::post('online-payments/{intent}/refund', [OnlinePaymentController::class, 'refund'])
     ->whereNumber('intent')
     ->middleware('permission:finance.online_payments.refund')
