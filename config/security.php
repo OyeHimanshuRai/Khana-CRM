@@ -28,6 +28,7 @@ return [
         'connect_hosts' => [
             'https://api.razorpay.com',
             'https://lumberjack.razorpay.com',
+            'https://lumberjack-metrics.razorpay.com',
             'https://nominatim.openstreetmap.org',   // the address search on the shop map
             'https://fcm.googleapis.com',
             'https://firebaseinstallations.googleapis.com',
