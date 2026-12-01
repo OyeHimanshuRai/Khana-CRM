@@ -20,26 +20,13 @@ jobs:
           port: ${{ secrets.VPS_PORT }}
           script: |
             cd ${{ secrets.VPS_PROJECT_PATH }}
-            echo "== machine"; nproc; free -m | head -2; df -h / | tail -1
-            echo "== php"; php -v | head -1; php -m | grep -i -E "^redis$|^igbinary$" || echo "php redis extension: NOT loaded"
-            echo "== redis server"
-            command -v redis-server >/dev/null && redis-server --version || echo "redis-server: not installed"
-            (systemctl is-active redis-server 2>/dev/null || true)
-            (redis-cli ping 2>&1 | head -1 || true)
-            echo "== services"; systemctl list-units --type=service --no-pager 2>/dev/null | grep -E "supervisor|redis|php.*fpm|nginx|mariadb|mysql|reverb" | awk '{print $1, $3, $4}'
-            echo "== supervisor programs"; (sudo -n supervisorctl status 2>&1 || supervisorctl status 2>&1 || true) | head -20
-            ls /etc/supervisor/conf.d/ 2>/dev/null
-            for f in /etc/supervisor/conf.d/*.conf; do [ -f "$f" ] && echo "--- $f" && grep -E "^(\[program|command|numprocs|autorestart|user)" "$f"; done 2>/dev/null
-            echo "== listening ports"; ss -ltn 2>/dev/null | awk 'NR==1 || /:(80|443|3306|6379|8080|6001|9000)\s/ {print $1, $4}'
-            echo "== nginx (websocket-related lines only)"; grep -rn -E "proxy_pass|Upgrade|server_name" /etc/nginx/sites-enabled/ 2>/dev/null | sed 's/^\/etc\/nginx\/sites-enabled\///' | head -20
-            echo "== .env: non-secret values, secrets only as set/empty"
-            for k in APP_ENV APP_DEBUG CACHE_STORE QUEUE_CONNECTION SESSION_DRIVER SESSION_LIFETIME BROADCAST_CONNECTION REDIS_CLIENT REDIS_HOST REDIS_PORT DB_CONNECTION; do
-              v=$(grep -E "^$k=" .env | head -1 | cut -d= -f2-); echo "$k=${v:-<unset>}"
-            done
-            for k in REDIS_PASSWORD REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET REVERB_HOST REVERB_PORT; do
-              v=$(grep -E "^$k=" .env | head -1 | cut -d= -f2-); if [ -n "$v" ] && [ "$v" != "null" ]; then echo "$k=(set)"; else echo "$k=(empty)"; fi
-            done
-            echo "== laravel: sizes of what would move (counts only)"
-            php artisan tinker --execute='foreach (["sessions","jobs","failed_jobs","cache","cache_locks"] as $t) { try { echo $t.": ".Illuminate\Support\Facades\DB::table($t)->count()."\n"; } catch (\Throwable $e) { echo $t.": n/a\n"; } }' 2>&1 | head -8
-            echo "== laravel packages"; (composer show 2>/dev/null | grep -E "predis|laravel/reverb|pusher|laravel/horizon" || echo "none of predis/reverb/pusher/horizon installed") | head
+            echo "== web server"; for s in nginx apache2 caddy httpd openresty; do systemctl is-active $s 2>/dev/null | sed "s/^/$s: /"; done
+            ss -ltnp 2>/dev/null | awk '/:(80|443)\s/ {print $4, $6}' | sed 's/users:((//' | head -4
+            echo "== all running services (names)"; systemctl list-units --type=service --state=running --no-pager 2>/dev/null | awk 'NR>1 {print $1}' | grep -v -E "^(systemd|dbus|getty|user@|ssh|cron|rsyslog|snapd|polkit|multipathd|udisks|ModemManager|networkd|unattended|qemu|serial)" | head -30
+            echo "== queue / schedule / reverb processes"; ps -eo user,etime,args | grep -E "queue:work|queue:listen|schedule:(work|run)|reverb:start|horizon" | grep -v grep | cut -c1-200
+            echo "== cron"; (crontab -l 2>/dev/null; sudo -n crontab -u www-data -l 2>/dev/null; cat /etc/cron.d/* 2>/dev/null) | grep -v "^#" | grep -i -E "artisan|schedule" | cut -c1-200
+            echo "== systemd units that mention artisan"; grep -l -r "artisan" /etc/systemd/system/ 2>/dev/null | head; for f in $(grep -l -r "artisan" /etc/systemd/system/ 2>/dev/null | head -4); do echo "--- $f"; grep -E "^(ExecStart|User|Restart)" $f | cut -c1-200; done
+            echo "== queue length (redis, counts only)"; redis-cli --scan --pattern '*queues*' 2>/dev/null | head -5; redis-cli dbsize
+            echo "== redis memory / persistence"; redis-cli info memory | grep -E "used_memory_human|maxmemory_human|maxmemory_policy"; redis-cli config get appendonly | tail -1; redis-cli config get save | tail -1
+            echo "== php-fpm pool"; grep -E "^(pm|pm.max_children|pm.start_servers)" /etc/php/8.3/fpm/pool.d/www.conf 2>/dev/null
             echo "== done (nothing was changed)"
