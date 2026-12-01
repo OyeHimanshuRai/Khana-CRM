@@ -19,6 +19,9 @@ on:
         required: true
         default: '1.0.0'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build
@@ -67,3 +70,14 @@ jobs:
             mobile/app/build/outputs/apk/*/debug/*.apk
             mobile/app/build/outputs/bundle/*/*.aab
           if-no-files-found: error
+
+      - name: Publish the test APKs as a download (a release page, openable from a phone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v${{ github.event.inputs.version }}-b${{ github.run_number }}"
+          gh release create "$TAG" mobile/app/build/outputs/apk/*/debug/*.apk \
+            --title "RestroOne Android ${{ github.event.inputs.version }} (test build ${{ github.run_number }})" \
+            --prerelease \
+            --notes "Test builds of the two apps. Open this page on an Android phone, download the APK you want and install it (allow installs from this source when asked). RestroOne Staff is for kitchen, captain and cashier; Jaipur Restaurant is the customer app. They show the live site, so they update with it."
+          echo "Download page: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG"
